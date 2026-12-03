@@ -94,7 +94,7 @@
         ],
         "summary": "List posts",
         "operationId": "listPosts",
-        "description": "Lists the workspace's posts: posts without a time first, then by scheduled time, latest first, with their channel and labels. Pending approval requests of other members are included (API keys belong to admins, who can approve). Filters combine: a post must match every filter sent, for example `?status=scheduled&channels[]=<id>&search=launch`. Page size is set by the server: read `meta.per_page`.",
+        "description": "Lists the workspace's posts: posts without a time first, then by scheduled time, latest first, with their channel and labels. Pending approval requests of other members are included (API keys belong to admins, who can approve). Filters combine: a post must match every filter sent, for example `?status=scheduled&channels[]=<id>&search=launch`. Page size is set by the server: read `meta.per_page`. To read the next page, send the same filters with `page` + 1 until `meta.current_page` equals `meta.last_page`; the URLs in `links` carry only `page`, not the filters.",
         "parameters": [
           {
             "name": "status",
@@ -4947,7 +4947,7 @@
         ],
         "summary": "List ideas",
         "operationId": "listIdeas",
-        "description": "Lists the workspace's ideas, newest first, with their media and labels. Stage filters (`stages[]`, `unassigned`) match ideas in any of them; label filters (`labels[]`, `untagged`) work the same way; the two groups combine with AND. Page size is set by the server: read `meta.per_page`.",
+        "description": "Lists the workspace's ideas, newest first, with their media and labels. Stage filters (`stages[]`, `unassigned`) match ideas in any of them; label filters (`labels[]`, `untagged`) work the same way; the two groups combine with AND. Page size is set by the server: read `meta.per_page`. To read the next page, send the same filters with `page` + 1 until `meta.current_page` equals `meta.last_page`; the URLs in `links` carry only `page`, not the filters.",
         "parameters": [
           {
             "name": "stages[]",
