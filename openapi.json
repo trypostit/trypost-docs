@@ -94,7 +94,7 @@
         ],
         "summary": "List posts",
         "operationId": "listPosts",
-        "description": "Lists the workspace's posts: posts without a time first, then by scheduled time, latest first, with their channel and labels. Pending approval requests of other members are included (API keys belong to admins, who can approve). Page size is set by the server: read `meta.per_page`.",
+        "description": "Lists the workspace's posts: posts without a time first, then by scheduled time, latest first, with their channel and labels. Pending approval requests of other members are included (API keys belong to admins, who can approve). Filters combine: a post must match every filter sent. Page size is set by the server: read `meta.per_page`.",
         "parameters": [
           {
             "name": "status",
@@ -116,7 +116,7 @@
             "name": "search",
             "in": "query",
             "required": false,
-            "description": "Only posts whose text contains this value, ignoring case. An empty value searches nothing.",
+            "description": "Only posts whose text contains this value, ignoring case. `%` and `_` work as wildcards. An empty value applies no search.",
             "schema": {
               "type": "string",
               "maxLength": 255
