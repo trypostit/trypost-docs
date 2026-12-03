@@ -94,8 +94,34 @@
         ],
         "summary": "List posts",
         "operationId": "listPosts",
-        "description": "Lists the workspace's posts: posts without a time first, then by scheduled time, latest first, with their channel and labels. Pending approval requests of other members are included (API keys belong to admins, who can approve). Page size is set by the server: read `meta.per_page`.",
+        "description": "Lists the workspace's posts: posts without a time first, then by scheduled time, latest first, with their channel and labels. Pending approval requests of other members are included (API keys belong to admins, who can approve). Filters combine: a post must match every filter sent, for example `?status=scheduled&channels[]=<id>&search=launch`. Page size is set by the server: read `meta.per_page`. To read the next page, send the same filters with `page` + 1 until `meta.current_page` equals `meta.last_page`; the URLs in `links` carry only `page`, not the filters.",
         "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only posts with this status: `draft` (saved, not scheduled), `scheduled` (waiting for its time or its queue slot), `pending_approval` (waiting for an approver), `published` (went out, including posts later deleted on the network) or `failed` (could not be published; read `error_message`). Posts being published right now (`publishing`) match none of these: leave the filter out to list them. An empty value lists every status. Any other value returns `422` on `status`. Example: `?status=failed`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "scheduled",
+                "pending_approval",
+                "published",
+                "failed"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Only posts whose text (`content`) contains this value, ignoring case. The text is matched as stored, so it includes the HTML of posts written in the app. `%` and `_` work as wildcards. An empty value applies no search. At most 255 characters. Example: `?search=launch`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          },
           {
             "name": "channels[]",
             "in": "query",
@@ -4921,7 +4947,7 @@
         ],
         "summary": "List ideas",
         "operationId": "listIdeas",
-        "description": "Lists the workspace's ideas, newest first, with their media and labels. Stage filters (`stages[]`, `unassigned`) match ideas in any of them; label filters (`labels[]`, `untagged`) work the same way; the two groups combine with AND. Page size is set by the server: read `meta.per_page`.",
+        "description": "Lists the workspace's ideas, newest first, with their media and labels. Stage filters (`stages[]`, `unassigned`) match ideas in any of them; label filters (`labels[]`, `untagged`) work the same way; the two groups combine with AND. Page size is set by the server: read `meta.per_page`. To read the next page, send the same filters with `page` + 1 until `meta.current_page` equals `meta.last_page`; the URLs in `links` carry only `page`, not the filters.",
         "parameters": [
           {
             "name": "stages[]",
