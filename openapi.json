@@ -97,6 +97,32 @@
         "description": "Lists the workspace's posts: posts without a time first, then by scheduled time, latest first, with their channel and labels. Pending approval requests of other members are included (API keys belong to admins, who can approve). Page size is set by the server: read `meta.per_page`.",
         "parameters": [
           {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only posts with this status. No value of this filter selects posts being published right now (`publishing`): leave it out to list them. An empty value lists every status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "scheduled",
+                "pending_approval",
+                "published",
+                "failed"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Only posts whose text contains this value, ignoring case. An empty value searches nothing.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          },
+          {
             "name": "channels[]",
             "in": "query",
             "required": false,
