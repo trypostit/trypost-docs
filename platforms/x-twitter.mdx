@@ -21,6 +21,14 @@ TryPost opens the new channel's **Publish** page and asks how many times a week 
   X has no way to ask for a different login. To connect a second X account, sign out of X (or switch accounts on x.com) before you click **Connect X** — or use **Switch account** on the confirmation page.
 </Tip>
 
+## What X charges
+
+X charges for every request an app makes to its API, so posts and analytics on X are paid from your account's prepaid [balance](/knowledge-base/settings/balance), at X's own price: $0.015 per post, $0.20 per post with a link, $0.005 per image with alt text. Your balance must cover a post before it goes out; with no funds, the post fails without reaching X and you can **Publish again** after adding funds.
+
+<Note>
+  Self-hosting TryPost? There is no balance: you publish through your own X app, and X bills you directly.
+</Note>
+
 ## Supported content types
 
 | Type | `content_type` | Description |
@@ -69,19 +77,13 @@ TryPost reads the votes together with the post's other metrics, about an hour af
 
 ## Links in posts
 
-X charges much more to deliver a post that carries a link, and shows it to fewer people. To keep a post out of that bracket, TryPost publishes the X version of a post with its links written non-clickable: `https://www.example.com/pricing` goes out as `example(.)com/pricing`.
-
-Only the X version changes. The same post published to your other networks keeps its links exactly as you typed them, and nothing in your draft is edited — the rewrite happens on the way out.
-
-The editor previews the X post as it will be published and counts characters against that same text, so the limit reflects what X receives. A reader reaches the page by copying the address and putting the dots back — the trade for keeping the post's reach.
-
-<Note>
-  Self-hosting TryPost? Links go out untouched there by default, since you publish through your own X app and pay your own X bill — see [link defusing on X](/self-hosting/configuration#link-defusing-on-x).
-</Note>
+TryPost publishes your links exactly as you typed them. X charges much more for a post that contains a link ($0.20, against $0.015 for a post without one) and shows link posts to fewer people. The X card in the composer shows what the post costs before you publish. See [what X charges](/knowledge-base/settings/balance#what-x-charges).
 
 ## Insights
 
-X posts and followers appear in [Insights](/knowledge-base/insights/overview). When you delete a published post on X, TryPost marks it [deleted](/knowledge-base/publish/overview#posts-deleted-on-the-network) at its next metrics read. Because X bills every read, TryPost checks X for new posts once a day, reads a post's metrics about an hour after publishing and then only 2, 3, 7, 14 and 28 days later, and posts made directly on X are imported into **Sent** only from the last 30 days. A poll made directly on X is imported as a **Poll**, with its choices and length.
+Insights on X is off for every X channel until the account owner turns on **Insights** in the channel's [settings](/knowledge-base/channels/settings#insights-on-x), because X charges for each read: about $0.03 per post and $0.30 a month for follower growth, paid from your [balance](/knowledge-base/settings/balance#what-analytics-costs). It starts with posts published from then on.
+
+With it on, X posts and followers appear in [Insights](/knowledge-base/insights/overview). When you delete a published post on X, TryPost marks it [deleted](/knowledge-base/publish/overview#posts-deleted-on-the-network) at its next metrics read. Because X bills every read, TryPost checks X for new posts once a day, reads a post's metrics about an hour after publishing and then only 2, 3, 7, 14 and 28 days later, and posts made directly on X are imported into **Sent** only from the last 30 days. A poll made directly on X is imported as a **Poll**, with its choices and length.
 
 ## OAuth scopes
 

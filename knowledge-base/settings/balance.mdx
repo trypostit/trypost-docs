@@ -1,0 +1,173 @@
+---
+title: "Balance"
+description: "Your account's prepaid balance pays for usage that costs TryPost per request, such as posts and analytics on X. Add funds, set up auto top-up and see every charge."
+icon: "wallet"
+---
+
+<Note>
+  This page is about TryPost Cloud. A self-hosted TryPost has no balance: you use your own developer apps, and each provider bills you directly.
+</Note>
+
+Every TryPost Cloud account has a **Balance**: a prepaid wallet that pays for usage TryPost is charged for per request. Your [plan](/knowledge-base/settings/plans-and-billing) covers everything else.
+
+- **Prepaid:** you add funds first, and each charge comes out right before the request is made. TryPost never runs a paid request on credit.
+- **At cost:** you pay what the provider charges TryPost, with no markup and no fee on top.
+- **One per account:** every workspace of the account spends from the same balance.
+- **In US dollars:** the balance and every price are in US dollars, even when you [pay in reais](#paying-in-reais-brl).
+- **No expiry:** funds stay in your balance until you use them.
+
+Today the balance pays for [X](#x), which charges for every request an app makes to its API. Everything the balance pays for is listed on this page, with its price.
+
+## Who can do what
+
+| | Account owner | Workspace admins and members |
+| --- | --- | --- |
+| See the balance and its activity | Yes, on **Settings → Billing → Balance** | No |
+| Add funds and set up auto top-up | Yes | No: TryPost tells them to ask the owner |
+| Turn [Insights on X](#insights-on-x) on or off | Yes | No |
+| See what an X post costs in the composer | Yes | Yes |
+| **Publish again** a post that failed for lack of funds | Yes | Members who publish directly |
+
+## Add funds
+
+Open **Settings → Billing** and pick the **Balance** tab, or click **Add funds** wherever TryPost asks for it (the composer, a banner, an email).
+
+1. Click **Add funds**.
+2. Pick \$10, \$25, \$50 or \$100, or **Other amount** for any whole amount from \$10 to \$1,000.
+3. Click **Add** *amount* and pay by card on Stripe.
+
+The funds show up in your balance as soon as Stripe confirms the payment, and you get an email with the amount and your new balance. TryPost adds no fee, and the card you pay with is saved for [auto top-up](#auto-top-up).
+
+Adding funds needs an active subscription. During a free trial without a card, the **Balance** tab says "You don't have an active subscription yet. To add funds for your posts on X, subscribe to your plan." with **Subscribe now**.
+
+Top-ups do not appear under **Invoices**, which lists your subscription invoices. Every top-up is listed in [Activity](#activity).
+
+### Paying in reais (BRL)
+
+If your subscription is charged in Brazilian reais (BRL, R\$), funds are charged in reais too, at Stripe's exchange rate at that moment. Before you go to Stripe, the dialog shows the amount in R\$: "You'll pay *amount*." Your balance is still credited in US dollars, so adding \$10 credits \$10 whatever the rate.
+
+When TryPost can't get the exchange rate, the dialog says "Couldn't get the exchange rate to charge in reais. Try again." and **Add** stays off until it can.
+
+## Auto top-up
+
+Auto top-up adds funds from your card when your balance runs low, so nothing stops for lack of funds.
+
+Turn on **Top up automatically** and set:
+
+| Field | What it does | Allowed |
+| --- | --- | --- |
+| **When the balance falls below** | The balance that starts a top-up. | \$5 to \$1,000 |
+| **Add** | The amount charged each time. | \$10 to \$1,000 |
+| **Monthly limit** | The most auto top-up may charge in a calendar month. Leave it empty for no limit. | At least the amount you add, up to \$100,000 |
+
+Click **Save**. The tab then sums up your rule, for example "When your balance falls below \$10, \$25 is added from your card. Up to \$100 a month."
+
+- **The card:** auto top-up charges the card saved the last time you added funds, so add funds once before turning it on. Without one, the tab says "You haven't saved a card yet. To turn on auto top-up, add funds once with your card." Paid in reais, it charges in R\$ like a manual top-up.
+- **When it runs:** TryPost checks the balance after every charge and right after you save the settings. When the balance is below the threshold, it charges the card once and waits for that payment before it charges again.
+- **Monthly limit reached:** when a top-up would take this month's automatic charges past the limit, TryPost skips it, keeps auto top-up on and emails you. It starts again next month, or as soon as you raise the limit.
+- **Card declined:** when the card is declined or needs authentication (such as 3-D Secure), auto top-up turns off, the tab shows "The last auto top-up didn't go through, so auto top-up is off.", and you get an email. Check your card or add funds with another one, then save the settings again to turn it back on.
+
+You get an email after every automatic top-up, with the card charged and this month's total.
+
+## When the balance runs out
+
+A request the balance can't pay for is not made, and nothing is charged for it. What that means for each use is described in its section: for X, see [when the balance runs out on X](#when-the-balance-runs-out-on-x).
+
+When the balance has run out, a banner says so at the top of the app: to the account owner with **Add funds** (or **Subscribe now** without a subscription), and to members with the name of the owner who can add funds.
+
+### Emails
+
+The account owner gets an email when:
+
+| Email | When |
+| --- | --- |
+| **Your balance is low** | The balance falls below \$5, or below your auto top-up threshold when that is higher. Once, until funds are added again. |
+| **We added** *amount* **to your balance** | Funds you added are credited. |
+| **We added** *amount* **to your balance automatically** | An automatic top-up is credited. |
+| **Auto top-up failed** | An automatic top-up was declined, so auto top-up is off. |
+| **Auto top-up paused: monthly limit reached** | An automatic top-up was skipped for the monthly limit. |
+| *count* **scheduled X posts may not publish** | X posts scheduled in the next 24 hours cost more than your balance and auto top-up can't cover them. Checked every hour, once per post. |
+| *count* **X posts weren't published: not enough funds** | X posts failed because the balance ran out. At most one email an hour, listing them. |
+
+## Charges returned to your balance
+
+When a request doesn't go through, its charge comes back to your balance, shown in Activity as **Refund:** *what it was for*. Funds are never refunded to your card.
+
+- **Refused or never sent:** the request failed before the provider did the work, so the whole charge comes back.
+- **Partly returned:** a read asked for 10 posts and X returned 7, so the 3 it didn't return come back.
+- **Retried:** a post tried again never pays twice for what already went out.
+
+### Card refunds and chargebacks
+
+If a top-up is refunded to your card on request to support, or disputed with your bank, the same amount comes off your balance (**Card refund** or **Chargeback**). That can take the balance below zero, and nothing paid from it runs until it is above zero again.
+
+## Activity
+
+**Activity** on the **Balance** tab lists every movement, newest first, with **Date**, **Description**, **Amount** and **Balance** after it:
+
+| Description | What it is |
+| --- | --- |
+| **Funds added** | Funds you added. |
+| **Auto top-up** | Funds added by auto top-up. |
+| What was paid for, such as **Post on X** | A charge, with × *count* when one request covered several items. The [prices](#what-x-charges) list every one. |
+| **Refund:** *what it was for* | Money back for a request that was refused or didn't fully return. |
+| **Card refund**, **Chargeback** | A top-up refunded to your card or disputed. |
+| **Refund canceled** | A card refund that was reversed, so the amount goes back to your balance. |
+| **Adjustment** | Any other correction to your balance. |
+
+## X
+
+X charges for every request an app makes to its API, so posts and analytics on [X](/platforms/x-twitter) are paid from your balance at X's own prices.
+
+### What X charges
+
+| What TryPost does on X | Shown in Activity as | Price |
+| --- | --- | --- |
+| Publish a post, a reply in a thread or a poll | **Post on X** | \$0.015 |
+| Publish a post or reply that contains a link | **Post with link on X** | \$0.20 |
+| Add alt text to an image | **Alt text on X** | \$0.005 per image |
+| Read a post's metrics, or find a post made on X | **Post analytics from X** | \$0.005 per post |
+| Read the profile's follower count | **Profile analytics from X** | \$0.01 |
+
+These are free: uploading images and videos, connecting a channel and the checks that keep it connected, and anything on other networks.
+
+- **Threads:** each post of a thread is priced on its own. A thread of a post and three replies is four posts, and only a post that contains a link costs \$0.20.
+- **Links:** a post counts as a post with a link when its text has an address anywhere in it, with or without `https://` or `www.`: `example.com/pricing` counts too. An @mention or a #hashtag is not a link.
+- **Alt text:** charged only for images that have alt text for X. If X refuses the alt text, it is refunded and the post still goes out.
+
+### What a post costs
+
+The X card in the composer shows "Publishing costs *amount* on X" before you publish. For example:
+
+| Post | Cost |
+| --- | --- |
+| Text only | \$0.015 |
+| Text and two images with alt text | \$0.015 + 2 × \$0.005 = \$0.025 |
+| Text with a link to your blog | \$0.20 |
+| A poll | \$0.015 |
+| A thread of five posts without links | 5 × \$0.015 = \$0.075 |
+| A thread of five posts, the last one with a link | 4 × \$0.015 + \$0.20 = \$0.26 |
+
+### What analytics costs
+
+Analytics on X is off until the account owner turns it on for each X channel (see [Insights on X](#insights-on-x)). With it on, a channel costs about:
+
+- **\$0.03 per post**: TryPost reads each post's metrics 6 times, about an hour after it goes out and then 2, 3, 7, 14 and 28 days later (\$0.005 each). Poll results come with those reads, at no extra cost.
+- **\$0.30 a month** for follower growth: one read a day (\$0.01 each).
+- **\$0.005 per post made directly on X**: a daily check finds them and imports the last 30 days into **Sent**.
+
+For example, a channel that publishes 20 posts a month costs about 20 × \$0.03 + \$0.30 = \$0.90 a month for analytics.
+
+### When the balance runs out on X
+
+- **Publishing:** before a post goes out, TryPost checks that the balance covers the whole post, thread and alt text included, so a thread never stops halfway for lack of funds. When it doesn't, the post fails with "Your balance doesn't cover this post on X. Add funds, then publish again." and nothing is sent to X. After you add funds, click **Publish again** on the post.
+- **Composer:** you can still schedule X posts, since funds or auto top-up may arrive before they go out. When the balance doesn't cover the post, the X card says "Your balance doesn't cover this post on X" and only **Publish now** is off until you add funds.
+- **Analytics:** reads are skipped until there are funds again. The channel's Insights keeps the numbers it already has.
+
+When X doesn't answer a post in time, TryPost can't tell whether it went out, so it keeps the charge and the post shows "X didn't confirm this post. Check your X profile, and if it isn't there, contact support to publish it again." It is never published twice.
+
+### Insights on X
+
+Each X channel has an **Insights** switch in its [channel settings](/knowledge-base/channels/settings#insights-on-x), with the estimated cost next to it. Only the account owner can turn it on or off. It starts off, and turning it on starts with posts published from then on: TryPost does not read your older posts.
+
+With it off, TryPost makes no read on X for that channel: no post metrics, no follower count, no posts imported from X, no poll results and no check for posts deleted on X. The channel's [Insights](/knowledge-base/insights/channel-insights#insights-on-x) keeps the numbers it already has.

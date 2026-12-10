@@ -351,7 +351,8 @@
                 "pages": [
                   "knowledge-base/settings/workspaces",
                   "knowledge-base/settings/members-and-permissions",
-                  "knowledge-base/settings/plans-and-billing"
+                  "knowledge-base/settings/plans-and-billing",
+                  "knowledge-base/settings/balance"
                 ]
               },
               {
