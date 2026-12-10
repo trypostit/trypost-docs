@@ -62,6 +62,7 @@ Every removed or moved slug gets an entry in `docs.json` `redirects`.
 
 - `/platforms/<slug>` for every page above (`resources/js/lib/docs.ts` `platformGuideDocsUrl`)
 - `/knowledge-base/media` and its per-network anchors `#instagram`, `#facebook`, `#threads`, `#x-twitter`, `#linkedin`, `#tiktok`, `#youtube`, `#pinterest`, `#bluesky`, `#mastodon`, `#discord`, `#telegram`, `#google-business-profile` (`mediaLimitsDocsUrl`)
+- `/knowledge-base/settings/balance` (`BALANCE_DOCS_URL`, the **Learn more** next to an X channel's **Insights** switch)
 - `/ai/introduction` and the site root
 
 If one of these must move, add a redirect and change the app in the same release.
