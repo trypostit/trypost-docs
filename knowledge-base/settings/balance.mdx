@@ -22,7 +22,7 @@ Today the balance pays for [X](#x), which charges for every request an app makes
 
 | | Account owner | Workspace admins and members |
 | --- | --- | --- |
-| See the balance and its activity | Yes, on **Settings → Billing → Balance** | No |
+| See the balance | Yes, on **Settings → Billing → Balance** | No |
 | Add funds and set up auto top-up | Yes | No: TryPost tells them to ask the owner |
 | Turn [Insights on X](#insights-on-x) on or off | Yes | No |
 | See what an X post costs in the composer | Yes | Yes |
@@ -38,15 +38,15 @@ Open **Settings → Billing** and pick the **Balance** tab, or click **Add funds
 
 The funds show up in your balance as soon as Stripe confirms the payment, and you get an email with the amount and your new balance. TryPost adds no fee, and the card you pay with is saved for [auto top-up](#auto-top-up).
 
-Adding funds needs an active subscription. During a free trial without a card, the **Balance** tab says "You don't have an active subscription yet. To add funds for your posts on X, subscribe to your plan." with **Subscribe now**.
+Adding funds needs an active subscription. During a free trial without a card, the **Balance** tab says "You don't have a plan yet. To add funds, subscribe first." with **Subscribe now**.
 
-Top-ups do not appear under **Invoices**, which lists your subscription invoices. Every top-up is listed in [Activity](#activity).
+Every top-up gets a paid invoice. Find it under **Payments** on **Settings → Billing**, with the type **Balance top-up**, and click **View invoice** to see it on Stripe and download the PDF.
 
 ### Paying in reais (BRL)
 
-If your subscription is charged in Brazilian reais (BRL, R\$), funds are charged in reais too, at Stripe's exchange rate at that moment. Before you go to Stripe, the dialog shows the amount in R\$: "You'll pay *amount*." Your balance is still credited in US dollars, so adding \$10 credits \$10 whatever the rate.
+If your subscription is charged in Brazilian reais (BRL, R\$), funds are charged in reais too, at Stripe's exchange rate at that moment. Stripe shows the amount in R\$ before you pay. Your balance is still credited in US dollars, so adding \$10 credits \$10 whatever the rate.
 
-When TryPost can't get the exchange rate, the dialog says "Couldn't get the exchange rate to charge in reais. Try again." and **Add** stays off until it can.
+When TryPost can't get the exchange rate, the dialog says "Couldn't load the price in reais. Try again." and Stripe doesn't open.
 
 ## Auto top-up
 
@@ -56,16 +56,16 @@ Turn on **Top up automatically** and set:
 
 | Field | What it does | Allowed |
 | --- | --- | --- |
-| **When the balance falls below** | The balance that starts a top-up. | \$5 to \$1,000 |
+| **When balance is below** | The balance that starts a top-up. | \$5 to \$1,000 |
 | **Add** | The amount charged each time. | \$10 to \$1,000 |
 | **Monthly limit** | The most auto top-up may charge in a calendar month. Leave it empty for no limit. | At least the amount you add, up to \$100,000 |
 
-Click **Save**. The tab then sums up your rule, for example "When your balance falls below \$10, \$25 is added from your card. Up to \$100 a month."
+Click **Save**. The tab then sums up your rule, for example "When your balance falls below \$10, we add \$25 from your card. Up to \$100 a month."
 
 - **The card:** auto top-up charges the card saved the last time you added funds, so add funds once before turning it on. Without one, the tab says "You haven't saved a card yet. To turn on auto top-up, add funds once with your card." Paid in reais, it charges in R\$ like a manual top-up.
 - **When it runs:** TryPost checks the balance after every charge and right after you save the settings. When the balance is below the threshold, it charges the card once and waits for that payment before it charges again.
 - **Monthly limit reached:** when a top-up would take this month's automatic charges past the limit, TryPost skips it, keeps auto top-up on and emails you. It starts again next month, or as soon as you raise the limit.
-- **Card declined:** when the card is declined or needs authentication (such as 3-D Secure), auto top-up turns off, the tab shows "The last auto top-up didn't go through, so auto top-up is off.", and you get an email. Check your card or add funds with another one, then save the settings again to turn it back on.
+- **Card declined:** when the card is declined or needs authentication (such as 3-D Secure), auto top-up turns off, the tab shows "Your last auto top-up didn't go through, so we turned it off.", and you get an email. Check your card or add funds with another one, then save the settings again to turn it back on.
 
 You get an email after every automatic top-up, with the card charged and this month's total.
 
@@ -91,7 +91,7 @@ The account owner gets an email when:
 
 ## Charges returned to your balance
 
-When a request doesn't go through, its charge comes back to your balance, shown in Activity as **Refund:** *what it was for*. Funds are never refunded to your card.
+When a request doesn't go through, its charge comes back to your balance. Funds are never refunded to your card.
 
 - **Refused or never sent:** the request failed before the provider did the work, so the whole charge comes back.
 - **Partly returned:** a read asked for 10 posts and X returned 7, so the 3 it didn't return come back.
@@ -99,21 +99,7 @@ When a request doesn't go through, its charge comes back to your balance, shown 
 
 ### Card refunds and chargebacks
 
-If a top-up is refunded to your card on request to support, or disputed with your bank, the same amount comes off your balance (**Card refund** or **Chargeback**). That can take the balance below zero, and nothing paid from it runs until it is above zero again.
-
-## Activity
-
-**Activity** on the **Balance** tab lists every movement, newest first, with **Date**, **Description**, **Amount** and **Balance** after it:
-
-| Description | What it is |
-| --- | --- |
-| **Funds added** | Funds you added. |
-| **Auto top-up** | Funds added by auto top-up. |
-| What was paid for, such as **Post on X** | A charge, with × *count* when one request covered several items. The [prices](#what-x-charges) list every one. |
-| **Refund:** *what it was for* | Money back for a request that was refused or didn't fully return. |
-| **Card refund**, **Chargeback** | A top-up refunded to your card or disputed. |
-| **Refund canceled** | A card refund that was reversed, so the amount goes back to your balance. |
-| **Adjustment** | Any other correction to your balance. |
+If a top-up is refunded to your card on request to support, or disputed with your bank, the same amount comes off your balance. That can take the balance below zero, and nothing paid from it runs until it is above zero again.
 
 ## X
 
@@ -121,13 +107,13 @@ X charges for every request an app makes to its API, so posts and analytics on [
 
 ### What X charges
 
-| What TryPost does on X | Shown in Activity as | Price |
-| --- | --- | --- |
-| Publish a post, a reply in a thread or a poll | **Post on X** | \$0.015 |
-| Publish a post or reply that contains a link | **Post with link on X** | \$0.20 |
-| Add alt text to an image | **Alt text on X** | \$0.005 per image |
-| Read a post's metrics, or find a post made on X | **Post analytics from X** | \$0.005 per post |
-| Read the profile's follower count | **Profile analytics from X** | \$0.01 |
+| What TryPost does on X | Price |
+| --- | --- |
+| Publish a post, a reply in a thread or a poll | \$0.015 |
+| Publish a post or reply that contains a link | \$0.20 |
+| Add alt text to an image | \$0.005 per image |
+| Read a post's metrics, or find a post made on X | \$0.005 per post |
+| Read the profile's follower count | \$0.01 |
 
 These are free: uploading images and videos, connecting a channel and the checks that keep it connected, and anything on other networks.
 
