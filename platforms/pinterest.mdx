@@ -6,30 +6,32 @@ icon: "pinterest"
 
 # Pinterest
 
-TryPost supports creating pins on Pinterest.
+TryPost creates image pins, video pins and carousels on Pinterest.
 
 ## Connect your account
 
-1. Go to **Accounts** in the TryPost dashboard
-2. Click **Connect Pinterest**
+1. In the sidebar, open **Channels** and click **Connect channel** (or use **New** > **Connect a new channel**)
+2. Choose **Pinterest** and click **Connect Pinterest**
 3. Authorize TryPost on Pinterest
+4. On the confirmation page, check the account and click **Finish connection**
+
+TryPost opens the new channel's **Publish** page and asks how many times a week you want to post. See [Connecting channels](/knowledge-base/channels/connecting) for the full flow.
 
 ## Board selection
 
-Pinterest requires every pin to belong to a **board**. TryPost loads your boards over the API and lets you pick one in two places:
+Pinterest requires every pin to belong to a **board**. When you post to a Pinterest channel, its settings in the editor show **Pinning to** with a searchable board list. Pick a board, or type a name and click **Create** to make a new one.
 
-- **Per post** — when you target a Pinterest account in the post editor, the platform sidebar shows a **Board** dropdown. Pick the board for that specific pin.
-- **Default board (optional)** — set a workspace default in **Accounts → your Pinterest account → Default board**. New Pinterest posts pre-fill the picker with this board; you can still override per post.
-
-If neither a per-post `board_id` nor a default board is set, publishing fails with `Pinterest board_id is required`. The post editor blocks scheduling until you pick a board; the REST API and MCP only fail at publish time, so callers must provide `platforms[].meta.board_id` themselves.
+A post without a board cannot be scheduled or published — the editor, the [REST API](/api-reference/introduction) and MCP all reject it with *Select a Pinterest board to publish this post.* On the API, send the board as `meta.board_id`; list boards with [List Pinterest boards](/api-reference/social-accounts/list-pinterest-boards) (`GET /social-accounts/{account}/boards`) and create one with [Create Pinterest board](/api-reference/social-accounts/create-pinterest-board) (`POST /social-accounts/{account}/boards`).
 
 ## Supported content types
 
-| Type | Aspect ratio | Description |
-|------|-------------|-------------|
-| **Pin** | 2:3 | Image pin (1 image, required) |
-| **Video Pin** | 9:16 | Video pin, 4 seconds to 15 minutes (1 video, required) |
-| **Carousel** | 2:3 | Multi-image pin (up to 5 images, required) |
+| Type | `content_type` | Aspect ratio | Description |
+|------|----------------|--------------|-------------|
+| **Photo** | `pinterest_pin` | 2:3 | Image pin (1 image, required) |
+| **Video** | `pinterest_video_pin` | 9:16 | Video pin up to 15 minutes (1 video, required) |
+| **Carousel** | `pinterest_carousel` | 2:3 | Multi-image pin (2 to 5 images) |
+
+The attached media decides the type.
 
 ## Media limits
 
@@ -39,13 +41,25 @@ If neither a per-post `board_id` nor a default board is set, publishing fails wi
 | `pinterest_video_pin` | — | 1 GB | 15 minutes | MP4 or MOV |
 | `pinterest_carousel` | 10 MB | — | — | JPEG/PNG, 2–5 images |
 
-Official specs: [Creating boards and pins](https://developers.pinterest.com/docs/work-with-organic-content-and-users/create-boards-and-pins/), [Product specs](https://help.pinterest.com/en/business/article/pinterest-product-specs). Full catalog: [Media](/knowledge-base/media).
+Official specs: [Creating boards and pins](https://developers.pinterest.com/docs/work-with-organic-content-and-users/create-boards-and-pins/), [Product specs](https://help.pinterest.com/en/business/article/pinterest-product-specs). Full catalog: [Media](/knowledge-base/media#pinterest).
+
+## Text and per-post options
+
+- **Description** — the post text, up to **800 characters**.
+- **Title** — optional pin title (`meta.title`, up to 100 characters).
+- **Destination link** — where the pin leads (`meta.link`, http or https, up to 2,048 characters).
+- **Video cover** — pick the cover frame of a video pin in **Edit Media** > **Thumbnail**.
+- **Alt text** — up to 500 characters per image.
+
+## Insights
+
+Pinterest pins and followers appear in [Insights](/knowledge-base/insights/overview). When you delete a published pin on Pinterest, TryPost marks it [deleted](/knowledge-base/publish/overview#posts-deleted-on-the-network) at its next metrics read.
 
 ## OAuth scopes
 
 `boards:read`, `boards:write`, `pins:read`, `pins:write`, `user_accounts:read`
 
-`pins:read` and `user_accounts:read` are required for the **Analytics** dashboard. `boards:read` powers the board picker.
+`pins:read` and `user_accounts:read` are required for Pinterest metrics in Insights. `boards:read` powers the board picker and `boards:write` creating boards.
 
 ## Self-hosting setup
 
@@ -60,4 +74,6 @@ Official specs: [Creating boards and pins](https://developers.pinterest.com/docs
   PINTEREST_CLIENT_SECRET=your_app_secret
   PINTEREST_CLIENT_REDIRECT="${APP_URL}/accounts/pinterest/callback"
   ```
+
+  Hide Pinterest with `PINTEREST_ENABLED=false`.
 </Accordion>

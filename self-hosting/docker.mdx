@@ -36,16 +36,6 @@ services:
 
 Then delete the `pgsql:` service itself and the `pgdata` volume it declared.
 
-<Warning>
-  **Check the image ships the MySQL driver before you switch.** Images up to and including `v1.0.8` were built with `pdo_pgsql` only, so `DB_CONNECTION=mysql` fails with *could not find driver* before a single query runs. Confirm with:
-
-  ```bash
-  docker compose -f compose.prod.yaml exec app php -m | grep pdo_mysql
-  ```
-
-  No output means you need a newer image.
-</Warning>
-
 <Note>
   The container's readiness check uses `pg_isready`, so on MySQL it cannot confirm the database is up. It gives up after 60 seconds and continues, and migrations then run normally — so **every boot takes about a minute longer**. Nothing is lost; the container just waits out the check first.
 </Note>
@@ -61,13 +51,13 @@ See [Database](/self-hosting/configuration#database) for the trade-offs between 
 
 ## Production self-hosting
 
-No local PHP/Node install required. The published image includes the built frontend.
+No local PHP/Node install required. The published image (`ghcr.io/trypostit/trypost`, amd64 and arm64) is built on Alpine with PHP 8.5, includes the built frontend, and ships GD and Imagick with HEIC support. The image also contains an Inertia SSR bundle, but TryPost does not run SSR — leave `INERTIA_SSR_ENABLED` unset.
 
 ### What you do vs what the container does
 
 | You (once) | Entrypoint / Supervisor (automatic) |
 |------------|-------------------------------------|
-| Set `APP_KEY`, `APP_URL`, DB passwords, `REVERB_APP_SECRET`, **`PASSPORT_PRIVATE_KEY` / `PASSPORT_PUBLIC_KEY`** | Wait for the database, run migrations |
+| Set `APP_URL`, DB passwords and `REVERB_APP_SECRET` first, then `APP_KEY` and **`PASSPORT_PRIVATE_KEY` / `PASSPORT_PUBLIC_KEY`** | Wait for the database, run migrations |
 | `docker compose … up -d` | Use Passport keys from env, `storage:link` if missing, ensure Personal Access Client |
 | `db:seed` (plans) + `UserSeeder` | Cache config/routes/views/events |
 | Optional: Caddy TLS profile | Start nginx, php-fpm, **Horizon**, **Reverb**, **schedule:work** |
@@ -81,28 +71,47 @@ cd trypost
 
 You only need the repo for `compose.prod.yaml` (and optionally `Caddyfile`). The app image comes from GHCR.
 
-### 2. Generate an app key and edit the compose file
+### 2. Set secrets, then generate the app and Passport keys
 
-```bash
-docker compose -f compose.prod.yaml run --rm app php artisan key:generate --show
-```
-
-Paste the value into `APP_KEY` in `compose.prod.yaml`. Also set:
+Edit `compose.prod.yaml` **before you run any `docker compose` command** against it. The first command that starts PostgreSQL creates the `pgdata` volume with whatever `POSTGRES_PASSWORD` is set at that moment, and PostgreSQL ignores later changes to it. Set:
 
 - `APP_URL` — your public URL (e.g. `https://post.yourdomain.com`)
 - `DB_PASSWORD` / `POSTGRES_PASSWORD` (must match)
 - `REVERB_APP_SECRET`
-- `PASSPORT_PRIVATE_KEY` / `PASSPORT_PUBLIC_KEY` — **required in production** (file keys under `storage/` are not on a persisted volume). Generate once:
+
+Then generate an app key. `--no-deps` keeps this one-off command from starting PostgreSQL and Redis:
 
 ```bash
-docker compose -f compose.prod.yaml run --rm app php artisan passport:keys --show
+docker compose -f compose.prod.yaml run --rm --no-deps app php artisan key:generate --show
 ```
 
-Paste the PEM contents into the compose env vars (use `\n` for newlines). Do not regenerate after users have issued API or MCP tokens.
+Paste the value into `APP_KEY`.
+
+`PASSPORT_PRIVATE_KEY` / `PASSPORT_PUBLIC_KEY` are **required in production** (file keys under `storage/` are not on a persisted volume, and the container exits at boot without them). Generate them once and print both files:
+
+```bash
+docker compose -f compose.prod.yaml run --rm --no-deps app sh -c \
+  'php artisan passport:keys --force >/dev/null && cat storage/oauth-private.key storage/oauth-public.key'
+```
+
+Paste each PEM into its env var as a YAML block scalar (a single line with literal `\n` for newlines also works):
+
+```yaml
+PASSPORT_PRIVATE_KEY: |
+  -----BEGIN PRIVATE KEY-----
+  ...
+  -----END PRIVATE KEY-----
+PASSPORT_PUBLIC_KEY: |
+  -----BEGIN PUBLIC KEY-----
+  ...
+  -----END PUBLIC KEY-----
+```
+
+Do not regenerate them after users have issued API or MCP tokens.
 
 Leave `REVERB_APP_KEY` as `trypost-reverb-key` unless you rebuild the image — it must match the key baked into the published frontend bundle.
 
-Queues, cache, session, and broadcast are already set to Redis / Reverb / database in `compose.prod.yaml`. Configure **mail** (defaults to `log`) and optional social/AI credentials in the same file — see [Configuration](/self-hosting/configuration).
+Queues, cache, session, and broadcast are already set to Redis / Reverb / database in `compose.prod.yaml`, and `FILESYSTEM_DISK` to `public`. Configure **mail** (`MAIL_MAILER` defaults to `log`, which writes emails to the log instead of sending them; for SMTP use `MAIL_SCHEME=smtp` on port 587 or `smtps` on 465, not the `tls` the file's comment shows) and optional social/AI credentials in the same file — see [Configuration](/self-hosting/configuration).
 
 ### 3. Start the stack
 
@@ -114,7 +123,8 @@ On first boot the entrypoint:
 
 - waits for the database (PostgreSQL only — see above if you run MySQL)
 - runs migrations
-- creates `storage:link` if missing (unused if you later switch to S3 / R2 / Spaces)
+- syncs the **What's New** entries (`changelog:sync`)
+- creates `storage:link` if missing (unused if you later switch to S3 or R2)
 - loads Passport keys from `PASSPORT_PRIVATE_KEY` / `PASSPORT_PUBLIC_KEY` (exits if unset in production)
 - ensures the Passport Personal Access Client (`PassportSeeder`)
 - caches config / routes / views / events
@@ -125,8 +135,8 @@ It does **not** create the admin user or plan rows — next step.
 ### 4. Seed plans and admin user (one-time)
 
 ```bash
-docker compose -f compose.prod.yaml exec app php artisan db:seed
-docker compose -f compose.prod.yaml exec app php artisan db:seed --class=UserSeeder
+docker compose -f compose.prod.yaml exec app php artisan db:seed --force
+docker compose -f compose.prod.yaml exec app php artisan db:seed --class=UserSeeder --force
 ```
 
 | Seeder | Purpose |
@@ -160,7 +170,7 @@ docker compose -f compose.prod.yaml logs -f app
 ```
 
 1. Open `APP_URL` and sign in as admin
-2. Create an API key (Settings → API Keys) — proves Passport keys + Personal Access Client exist
+2. Create an API key (Settings → API) — proves Passport keys + Personal Access Client exist
 3. Connect an MCP client via OAuth (Settings → MCP), if you use assistants
 4. Schedule a post — Horizon must show as running
 
@@ -189,6 +199,8 @@ docker build \
 
 Point `compose.prod.yaml` at that image. Changing only runtime `REVERB_HOST` / `PORT` / `SCHEME` does not update the browser client.
 
+Every `VITE_*` value is baked in at build time the same way. The Dockerfile also takes `VITE_APP_NAME`, `VITE_POSTHOG_ENABLED`, `VITE_POSTHOG_API_KEY` and `VITE_POSTHOG_HOST` as build arguments.
+
 ### Common production commands
 
 ```bash
@@ -198,8 +210,20 @@ docker compose -f compose.prod.yaml exec app php artisan migrate --force
 docker compose -f compose.prod.yaml down
 ```
 
+### Update to a new version
+
+The new container runs `migrate --force` on boot, so back the database up **before** you recreate it:
+
+```bash
+docker compose -f compose.prod.yaml exec -T app sh -c 'PGPASSWORD="$DB_PASSWORD" pg_dump -h "$DB_HOST" -U "$DB_USERNAME" -d "$DB_DATABASE" -Fc' > trypost-$(date +%F).dump
+docker compose -f compose.prod.yaml pull app
+docker compose -f compose.prod.yaml up -d
+```
+
+`compose.prod.yaml` uses `ghcr.io/trypostit/trypost:latest`, which moves with every release. Pin the major tag (`ghcr.io/trypostit/trypost:2`) so an update never crosses a major version unannounced; exact versions (`2.0.0`) and `major.minor` tags are published too.
+
 <Note>
-  Running `migrate --force` to move an existing instance to a newer version? Back the database up first and check [Upgrading](/self-hosting/upgrading) — some releases rewrite data as well as schema.
+  Moving an existing instance to a newer version? Back the database up first and check [Upgrading](/self-hosting/upgrading) — some releases rewrite data as well as schema. The container runs `migrate --force` on boot.
 </Note>
 
 ---
@@ -216,9 +240,9 @@ cd trypost
 docker compose up -d
 ```
 
-On first boot the entrypoint can seed `.env` from `docker/.env.docker.example`, install Composer/npm deps if missing, generate `APP_KEY`, migrate, `storage:link`, and `passport:keys`. Horizon, Reverb, the scheduler, and Vite start via Supervisor.
+On first boot the entrypoint can seed `.env` from `docker/.env.docker.example`, install Composer/npm deps if missing, generate `APP_KEY`, migrate, `storage:link`, `passport:keys` and the Passport personal access client (so `db:seed` below is only needed for plans and the admin user). Horizon, Reverb, the scheduler, and Vite start via Supervisor.
 
-For local media URLs, set `FILESYSTEM_DISK=public` in `.env` (the Docker example ships with `local`) and ensure `storage:link` ran.
+The Docker example's default `FILESYSTEM_DISK` has no public URL, so uploaded media cannot be served until you change it. Set `FILESYSTEM_DISK=public` in `.env` and make sure `storage:link` ran, or use `s3` or `r2` (see [File Storage](/self-hosting/configuration#file-storage)).
 
 ### 2. Seed admin + Passport client
 
@@ -268,7 +292,7 @@ docker compose exec app php artisan <command>
 ### Port conflicts
 
 ```env
-APP_PORT=8080
+APP_PORT=8001
 FORWARD_DB_PORT=5433
 FORWARD_MAILPIT_UI_PORT=8026
 ```
@@ -287,15 +311,20 @@ docker compose ps
 docker compose -f compose.prod.yaml ps
 ```
 
-### `could not find driver` on MySQL
+### `password authentication failed` after changing the DB password
 
-The image predates the MySQL driver. Check and pull a newer one:
+PostgreSQL keeps the password it was first started with; changing `POSTGRES_PASSWORD` later has no effect on an existing `pgdata` volume. On a fresh install with no data, remove the volume and start again:
 
 ```bash
-docker compose -f compose.prod.yaml exec app php -m | grep pdo_mysql
+docker compose -f compose.prod.yaml down -v
+docker compose -f compose.prod.yaml up -d
 ```
 
-Images up to and including `v1.0.8` shipped `pdo_pgsql` only — see [above](#which-database-compose-gives-you).
+On an install with data, change the password inside PostgreSQL to match `DB_PASSWORD` instead:
+
+```bash
+docker compose -f compose.prod.yaml exec pgsql psql -U trypost -c "ALTER USER trypost PASSWORD 'your-new-password';"
+```
 
 ### Boot hangs for a minute on MySQL
 
@@ -306,7 +335,7 @@ Expected. The readiness check is `pg_isready`, so it cannot confirm a MySQL serv
 Seed the Passport client:
 
 ```bash
-docker compose -f compose.prod.yaml exec app php artisan db:seed
+docker compose -f compose.prod.yaml exec app php artisan db:seed --force
 ```
 
 ### Horizon not processing jobs

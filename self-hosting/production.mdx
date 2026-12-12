@@ -8,7 +8,7 @@ icon: "rocket"
 
 This guide is for **bare metal / a VM** after you have completed [Installation](/self-hosting/installation) (app key, `.env`, migrations, Passport keys, seed, frontend build).
 
-Prefer containers? Use [`compose.prod.yaml`](/self-hosting/docker#production-recommended-for-self-hosting) — it already runs Horizon, Reverb, and the scheduler for you.
+Prefer containers? Use [`compose.prod.yaml`](/self-hosting/docker#production-self-hosting) — it already runs Horizon, Reverb, and the scheduler for you.
 
 ## Before you continue
 
@@ -36,7 +36,14 @@ CACHE_STORE=redis
 SESSION_DRIVER=database
 BROADCAST_CONNECTION=reverb
 FILESYSTEM_DISK=public
+
+REVERB_APP_SECRET=<random>
+REVERB_HOST=your-domain.com
+REVERB_PORT=443
+REVERB_SCHEME=https
 ```
+
+`VITE_REVERB_*` are compiled into the frontend — run `npm run build` again after changing any `REVERB_*` value.
 
 See [Configuration](/self-hosting/configuration) for mail, object storage, and social OAuth.
 
@@ -57,12 +64,16 @@ php artisan event:cache
 
 TryPost uses queues for critical background processing:
 
-- **Publishing posts** to social platforms at scheduled times
-- **Sending notifications** (email and in-app)
-- **Verifying social account connections**
-- **Processing analytics events**
-- **Delivering [webhooks](/knowledge-base/webhooks)** and their retries
+- **Publishing posts** to social platforms at scheduled times (one `social-<platform>` queue per enabled network)
+- **Sending email** notifications
+- **Verifying channel connections** and refreshing tokens
+- **Collecting analytics** for [Insights](/knowledge-base/insights/overview) (`analytics` queue)
+- **Importing posts** made outside TryPost and media from Unsplash, GIPHY, Google Drive, Google Photos, Canva or a link preview image (`media-imports` queue)
+- **Polling RSS feeds** (`rss-feeds` queue); [repurpose](/knowledge-base/repurpose) sources are polled on their network's `social-<platform>` queue
+- **Delivering [webhooks](/knowledge-base/settings/webhooks)** and their retries (`webhooks` queue)
+- **Live updates** to the browser (`broadcasts` queue)
 
+Horizon starts a worker pool for each of these queues from `config/horizon.php`.
 Without a running queue worker, scheduled posts will not be published. Use Supervisor to keep Horizon running.
 
 ### Install Supervisor
@@ -163,7 +174,7 @@ server {
     error_page 404 /index.php;
 
     location ~ \.php$ {
-        # Replace with the FPM socket for the PHP version you installed (e.g. php8.2-fpm.sock, php8.3-fpm.sock, php8.4-fpm.sock).
+        # Replace with the FPM socket for the PHP version you installed (e.g. php8.4-fpm.sock, php8.5-fpm.sock).
         fastcgi_pass unix:/var/run/php/php-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
@@ -196,15 +207,32 @@ TryPost uses Laravel's task scheduler for several recurring jobs. The scheduler 
 |---------|----------|---------|
 | `posts:process-scheduled` | every minute | Dispatches `PublishPost` jobs for posts that are due |
 | `social:refresh-expiring-tokens` | every 15 minutes | Refreshes OAuth tokens that are about to expire |
+| `social:check-upcoming-connections` | every 15 minutes | Verifies the channels of posts scheduled within the next hour and emails when they need reconnecting |
 | `social:recover-stuck-posts` | every 30 minutes | Detects posts stuck in `publishing` and retries or fails them |
-| `social:check-connections` | daily | Verifies every connected social account still has a valid token |
-| `app:prune-webhook-logs` | daily | Deletes [webhook](/knowledge-base/webhooks) delivery logs older than 7 days |
-| `repurpose:poll` | every 5 minutes | Queues a check for each [repurpose](/knowledge-base/repurposes) source that is due |
+| `social:reconcile-google-business-posts` | every 5 minutes | Checks Google Business Profile posts that are still in review by Google |
+| `social:resolve-tiktok-video-ids` | every 15 minutes | Asks TikTok for the video id of public posts it has not reported yet, so their link and metrics work |
+| `social:check-connections` | daily | Verifies every connected channel still authenticates |
+| `app:prune-webhook-logs` | daily | Deletes [webhook](/knowledge-base/settings/webhooks) delivery logs older than 7 days |
+| `posts:prune-history` | daily | Deletes published posts older than `POST_HISTORY_RETENTION_DAYS` (default 730) with their media |
+| `media:prune-uploads` | hourly | Deletes uploads never attached to a post after `MEDIA_UPLOAD_RETENTION_HOURS` (default 24) |
+| `repurpose:poll` | every 5 minutes | Queues a check for each [repurpose](/knowledge-base/repurpose) source that is due |
+| `rss-feeds:poll` | every 5 minutes | Queues a check for each RSS feed that is due |
+| `analytics:dispatch-account-daily` | daily, 02:00 UTC | Collects daily follower and account numbers |
+| `analytics:dispatch-publication-discovery` | every 3 hours (X: every 24 hours) | Finds new posts on each channel, including ones made outside TryPost — see [`PUBLICATION_DISCOVERY_INTERVAL_HOURS`](/self-hosting/configuration#importing-posts-made-outside-trypost) |
+| `analytics:dispatch-publication-metrics` | daily, 03:00 UTC | Refreshes post metrics |
+| `posthog:sync-lifecycle-stages` | hourly | Sends each account's lifecycle stage to PostHog. Runs only when [PostHog](/self-hosting/configuration#posthog) is enabled |
+| `backup:database` | every `BACKUP_INTERVAL_HOURS` hours (default 6), on the hour, UTC | Backs the database up to your bucket. Runs only when [`BACKUP_ENABLED`](/self-hosting/configuration#database-backups-optional) is `true` |
 
-Add the Laravel scheduler to cron:
+Two jobs also run on the scheduler to close each day's analytics (23:30 and 00:30 UTC).
+
+<Warning>
+  `posts:prune-history` **deletes data every night.** Published posts older than `POST_HISTORY_RETENTION_DAYS` are removed together with their media. See [Post history retention](/self-hosting/configuration#post-history-retention).
+</Warning>
+
+Add the Laravel scheduler to the cron of the user that runs PHP (usually `www-data`), so the files it creates stay writable by php-fpm and Horizon:
 
 ```bash
-crontab -e
+sudo crontab -u www-data -e
 ```
 
 Add this line:
@@ -219,14 +247,14 @@ Add this line:
 
 ## WebSocket Server (Reverb)
 
-TryPost uses [Laravel Reverb](https://laravel.com/docs/reverb) for real-time updates in the dashboard (live post status changes, notifications). Add a Supervisor config to keep it running:
+TryPost uses [Laravel Reverb](https://laravel.com/docs/reverb) for real-time updates in the app (posts created, deleted or changing status, post notes, Telegram connections, webhook delivery logs, and media imported from the composer's media sources, which stay loading until Reverb reports them done). Add a Supervisor config to keep it running:
 
 Create `/etc/supervisor/conf.d/trypost-reverb.conf`:
 
 ```ini
 [program:trypost-reverb]
 process_name=%(program_name)s
-command=php /var/www/trypost/artisan reverb:start --host=0.0.0.0 --port=8080
+command=php /var/www/trypost/artisan reverb:start --host=127.0.0.1 --port=8080
 autostart=true
 autorestart=true
 stopasgroup=true
@@ -269,10 +297,10 @@ Make sure all of these are in place in production:
 | **Passport keys** | `PASSPORT_PRIVATE_KEY` / `PASSPORT_PUBLIC_KEY` (or `php artisan passport:keys` once on bare metal) | Sign/verify API & MCP tokens |
 | **Passport client** | `php artisan db:seed` (once; Docker prod also runs `PassportSeeder` on boot) | Issue personal access tokens |
 | **Admin user** | `php artisan db:seed --class=UserSeeder` (once) | First login |
-| **Storage link** | `php artisan storage:link` (once, if `FILESYSTEM_DISK=public`) | Local media URLs — skip for S3 / R2 / Spaces |
+| **Storage link** | `php artisan storage:link` (once, if `FILESYSTEM_DISK=public`) | Local media URLs — skip for S3 / R2 |
 | **Redis** | `QUEUE_CONNECTION=redis` + Redis up | Queues, cache, schedule locks |
 | **Mail** | SMTP or SendKit | Invites, password reset, alerts |
-| **Horizon** | `php artisan horizon` (Supervisor) | Publishes posts, notifications, and [webhooks](/knowledge-base/webhooks) |
+| **Horizon** | `php artisan horizon` (Supervisor) | Publishes posts, sends email and [webhooks](/knowledge-base/settings/webhooks), collects analytics |
 | **Reverb** | `php artisan reverb:start` (Supervisor) | Real-time WebSocket updates |
 | **Scheduler** | cron → `schedule:run` every minute | Due posts, token refresh, stuck-post recovery |
 
@@ -293,14 +321,12 @@ Consider setting up monitoring for:
 
 Regularly backup:
 
-- Database
+- Database — TryPost can do this on a schedule to an S3-compatible bucket, see [Database backups](/self-hosting/configuration#database-backups-optional)
 - `.env` file
 - Passport keys (`storage/oauth-*.key` or `PASSPORT_*` env) — losing them invalidates API keys and MCP OAuth grants
-- Uploaded media (if using local storage)
+- Uploaded media (if using the `public` disk)
 
-[Upgrading](/self-hosting/upgrading) asks for a database dump before every `migrate --force`, so it is worth having the command to hand:
-
-Both read the credentials from the app's own environment, so they work as written wherever `.env` is loaded — no need to remember whether this install calls the user `postgres`, `root` or `trypost`.
+[Upgrading](/self-hosting/upgrading) asks for a database dump before every `migrate --force`. The commands below read the database credentials from environment variables. On bare metal, load them from `.env` first, from the app directory: `set -a; . ./.env; set +a`. Inside the bundled Compose stack the `app` container already has them.
 
 **PostgreSQL**
 
@@ -326,5 +352,5 @@ mysql -h "$DB_HOST" -u "$DB_USERNAME" -p"$DB_PASSWORD" "$DB_DATABASE" < "trypost
 On the bundled Compose stack the app container carries both clients and already has those variables, so `docker compose -f compose.prod.yaml exec app` runs either one as written — as does `php artisan db` for an interactive session.
 
 <Note>
-  `mysql-client` was added to the image alongside `pdo_mysql`; images up to and including `v1.0.8` carry only the PostgreSQL client. On those, run the MySQL commands from the database host instead.
+  The image carries `mysql-client` alongside `pdo_mysql`, so the MySQL commands run inside the container.
 </Note>

@@ -9,7 +9,7 @@ icon: "/images/ai/antigravity.svg"
 ## Prerequisites
 
 - Antigravity installed
-- A TryPost Cloud account with an active subscription ([plans and billing](/knowledge-base/plans-and-billing))
+- A TryPost Cloud account with an active subscription ([plans and billing](/knowledge-base/settings/plans-and-billing))
 
 ## Setup
 
@@ -28,7 +28,7 @@ icon: "/images/ai/antigravity.svg"
     ```
   </Step>
   <Step title="Sign in through your browser">
-    Restart Antigravity if needed, then trigger a TryPost tool call. Complete the browser OAuth flow (**Allow**). Personal Access Tokens are not accepted on the MCP endpoint.
+    Restart Antigravity if needed, then trigger a TryPost tool call. Complete the browser OAuth flow: pick the **Workspace** this connection may use and click **Authorize**. To use another workspace, connect again and pick it. Personal Access Tokens are not accepted on the MCP endpoint.
   </Step>
   <Step title="Verify the connection">
     Ask Antigravity:
@@ -44,13 +44,13 @@ icon: "/images/ai/antigravity.svg"
 </Tip>
 
 <Note>
-  If Antigravity cannot finish OAuth (no browser callback), use the [REST API](/api-reference/introduction) with an API key from **Settings → API Keys** instead of MCP.
+  If Antigravity cannot finish OAuth (no browser callback), use the [REST API](/api-reference/introduction) with an API key (workspace admins only) from **Settings → API** instead of MCP.
 </Note>
 
 ## Example prompts
 
 ```
-Create a new post scheduled for Friday at 2pm
+Create a new post scheduled for Friday at 2pm London time
 ```
 
 ```
