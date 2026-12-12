@@ -181,7 +181,13 @@ The server sets the page size; there is no `per_page` parameter. Read it from `m
 }
 ```
 
-Keep requesting `links.next` until it is `null`.
+To read every page, request `page=1`, then add 1 to `page` while `meta.current_page` is less than `meta.last_page`. Send the same filters with every page: the URLs in `links` and `meta.links` carry only `page`, never the filters of the request, so following them on a filtered list (for example `?status=failed`) returns the unfiltered list.
+
+```bash
+curl "https://app.trypost.it/api/posts?status=failed&page=2" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json"
+```
 
 ## Next steps
 
