@@ -4,7 +4,7 @@ description: "Every tool the TryPost MCP server exposes, with its arguments, who
 icon: "wrench"
 ---
 
-The TryPost MCP server exposes **86 tools**. This page lists all of them, grouped like the app: posts, ideas, analytics, social accounts and the queue, repurpose, labels, signatures, webhooks, API keys, workspace and platform rules.
+The TryPost MCP server exposes **87 tools**. This page lists all of them, grouped like the app: posts, ideas, analytics, social accounts and the queue, repurpose, labels, signatures, webhooks, API keys, workspace, balance and platform rules.
 
 Tool names are exactly what your assistant sees (kebab-case with a `-tool` suffix). Every tool acts on the one workspace you picked when you authorized the connection. Times in arguments are ISO 8601 (without an offset they are read as UTC). In responses, post, idea, label, signature, note and workspace times are UTC `Y-m-d H:i:s`; webhooks, API keys, repurposes, free slots and the upload `expires_at` are ISO 8601 with an offset.
 
@@ -23,7 +23,7 @@ Tool names are exactly what your assistant sees (kebab-case with a `-tool` suffi
 5. Resolve required settings: **`get-tiktok-creator-info-tool`** (TikTok `privacy_level`), **`list-pinterest-boards-tool`** or **`create-pinterest-board-tool`** (Pinterest `board_id`), **`list-discord-channels-tool`** (Discord `channel_id`).
 6. Get media in: a public URL goes straight into `media[]`. For a local file, call **`request-media-upload-tool`**, upload the file with `curl -F media=@file "<upload_url>"` within 15 minutes (a CLI agent can run it; in a web or mobile chat you run it yourself), then pass the `upload_token`. Chat apps that run in the cloud can only use files at a public URL or the `id` of media already in TryPost.
 7. **`create-post-tool`** (one channel) or **`create-posts-tool`** (several channels, one post each). Send `status: draft` to review first, or `scheduled` / `publishing` to go straight out.
-8. **`preview-post-tool`**: see the exact text each network gets.
+8. **`preview-post-tool`**: see the exact text each network gets and, for an X post, its cost (`x_cost`). Admins can compare it with **`get-balance-tool`**.
 9. **`publish-post-tool`**: publish a draft now, at a time, or into the queue.
 10. **`get-post-metrics-tool`**: read the saved analytics after it is published.
 
@@ -44,7 +44,7 @@ MCP accepts every member of the workspace, not only admins (the [REST API](/api-
 |-----|----------|
 | **Any member** | Every Posts tool except approve, reject and set recurrence (including notes and media); ideas and idea stages; analytics; labels; signatures; `list-social-accounts-tool`, `get-posting-schedule-tool`, `list-free-slots-tool`, Pinterest boards, Discord channels, Instagram audio, TikTok creator info; `get-workspace-tool`; `list-content-types-tool` |
 | **Members who publish directly** (owner, admins, and members who do not need approval) | `approve-post-tool`, `reject-post-tool`, `set-post-recurrence-tool`, `reorder-queue-tool`, `move-post-to-slot-tool`, every repurpose tool (reads included) |
-| **Admins** (and the account owner) | `update-posting-schedule-tool`, `generate-posting-schedule-tool`, `copy-posting-schedule-tool`, every webhook tool and every API key tool (reads included) |
+| **Admins** (and the account owner) | `update-posting-schedule-tool`, `generate-posting-schedule-tool`, `copy-posting-schedule-tool`, every webhook tool and every API key tool (reads included), `get-balance-tool` |
 
 A refused call returns a tool error such as `This action is unauthorized.` Items from another workspace answer as not found (`Post not found.`, `Repurpose not found.`, …). See [Members and permissions](/knowledge-base/settings/members-and-permissions).
 
@@ -64,7 +64,7 @@ A member who needs approval can create and edit posts. When they schedule, queue
 | `publish-post-tool` | Publish a draft or scheduled post now, at `scheduled_at`, or into the queue. Validated like a scheduled post (text limits, required meta, media rules, thread replies); a failure names the platform and field and nothing is published. Destructive. No single REST operation: REST uses [Update post](/api-reference/posts/update-post) with a status | `post_id` (required), `scheduled_at`, `queue` |
 | `approve-post-tool` | Approve a `pending_approval` post. By default it is scheduled as its author asked (queue or requested time); pass a new time or publish now instead. One of them is required when the requested time has passed or the author asked to publish now. Pass one of `scheduled_at` (future, before 2038-01-19) or `publish_now`, not both. Destructive. REST: [Approve post](/api-reference/approvals/approve-post) | `post_id` (required), `scheduled_at`, `publish_now` |
 | `reject-post-tool` | Reject a `pending_approval` post. It goes back to drafts and the member who asked is emailed; no reason is stored. REST: [Reject post](/api-reference/approvals/reject-post) | `post_id` (required) |
-| `preview-post-tool` | Show the exact text the post's network gets, next to the original, with length stats. A poll (X, Mastodon or Threads), and each reply poll, comes with its `poll`. One object, with `platform` and `content_type` at the top. Nothing is truncated. Read-only. REST: [Get post preview](/api-reference/posts/get-post-preview) | `post_id` (required) |
+| `preview-post-tool` | Show the exact text the post's network gets, next to the original, with length stats. `x_cost` is what sending an X post still costs from the account's [balance](/knowledge-base/settings/balance), in US dollars; `null` for other networks and for posts that can no longer go out. A poll (X, Mastodon or Threads), and each reply poll, comes with its `poll`. One object, with `platform` and `content_type` at the top. Nothing is truncated. Read-only. REST: [Get post preview](/api-reference/posts/get-post-preview) | `post_id` (required) |
 | `delete-post-tool` | Delete a post from TryPost permanently. It is never removed from the network. Returns `{deleted: true}`. Destructive. REST: [Delete post](/api-reference/posts/delete-post) | `post_id` (required) |
 | `attach-media-from-url-tool` | Download files from public URLs and append them to the post. Returns `post`, `attached_count`, `failed_urls` and `failures[]` with a reason (`unreachable`, `type_not_allowed`, `too_large`, `host_not_allowed`). REST: [Attach media from URL](/api-reference/media-and-uploads/attach-media-from-url) | `post_id` (required), `urls[]` (required, 1–10 `{url, alt?}`) |
 | `request-media-upload-tool` | Issue a one-time signed URL to upload a local file. Returns `upload_token`, `upload_url`, `expires_at`, `max_bytes`, `max_bytes_by_type` and `field_name` (`media`). Upload with `curl -F media=@file "<upload_url>"`. REST: [Upload to signed URL](/api-reference/media-and-uploads/upload-to-signed-url) | none |
@@ -154,7 +154,7 @@ Any member can use the ideas tools. Ideas cannot be turned into posts through MC
 
 ## Analytics
 
-Any member can read analytics. Ranges are calendar days in your time zone: `range` is `7d`, `30d` (default), `mtd` or `custom` (with `start` and `end` as `YYYY-MM-DD`). See [Insights](/knowledge-base/insights/overview).
+Any member can read analytics. Ranges are calendar days in your time zone: `range` is `7d`, `30d` (default), `mtd` or `custom` (with `start` and `end` as `YYYY-MM-DD`). See [Insights](/knowledge-base/insights/overview). On an X channel with `analytics_enabled: false`, or while the balance can't pay for X reads, the numbers stay as of their last update.
 
 | Tool | What it does | Key arguments |
 |------|--------------|---------------|
@@ -169,7 +169,7 @@ MCP cannot connect, disconnect or reconnect channels; do that in the app ([Conne
 
 | Tool | What it does | Key arguments |
 |------|--------------|---------------|
-| `list-social-accounts-tool` | List connected channels: `id`, `platform`, `display_name`, `username`, `status` (`connected` \| `token_expired` \| `disconnected`), `timezone`, `posting_goal`, `has_posting_schedule`, `max_content_length`, `long_posts`, `verified_badge`. An X account with `long_posts` may post 25000 characters, others 280. Read-only. REST: [List social accounts](/api-reference/social-accounts/list-social-accounts) | `page` |
+| `list-social-accounts-tool` | List connected channels: `id`, `platform`, `display_name`, `username`, `status` (`connected` \| `token_expired` \| `disconnected`), `timezone`, `posting_goal`, `has_posting_schedule`, `max_content_length`, `long_posts`, `verified_badge`, `analytics_enabled` (`false` on an X channel whose [Insights](/knowledge-base/channels/settings#insights-on-x) the account owner has not turned on, `true` on every other channel). An X account with `long_posts` may post 25000 characters, others 280. Read-only. REST: [List social accounts](/api-reference/social-accounts/list-social-accounts) | `page` |
 | `get-posting-schedule-tool` | A channel's time zone, weekly goal and the seven days with their local posting times (day `0` is Sunday). Read-only. REST: [Get posting schedule](/api-reference/channels/get-posting-schedule) | `account_id` (required) |
 | `update-posting-schedule-tool` | Replace a channel's schedule. At most 4 unique `HH:mm` times per day. `null` clears it. Queued posts whose slot vanished are re-placed; a zone change keeps each queued post at the same local clock time. Admins only. REST: [Update posting schedule](/api-reference/channels/update-posting-schedule) | `account_id` (required), `timezone` (required, IANA), `posting_goal` (1–28 or `null`), `posting_schedule` (exactly 7 `{day, enabled, times[]}` or `null`) |
 | `generate-posting-schedule-tool` | Generate a schedule from the network's recommended windows for a weekly goal, replacing the current one. It also saves `goal` as the channel's weekly goal. `mode` has no effect today. Admins only. REST: [Generate posting schedule](/api-reference/channels/generate-posting-schedule) | `account_id` (required), `mode` (required, `goal` \| `recommended`), `goal` (1–28; default the channel goal, else 3) |
@@ -257,6 +257,14 @@ Admins only. These manage the Personal Access Tokens used by the REST API; OAuth
 | Tool | What it does | Key arguments |
 |------|--------------|---------------|
 | `get-workspace-tool` | The workspace this connection acts in (`id`, `name`, timestamps) and what you may do there: `me.is_admin`, `me.requires_approval`, `me.publishes_directly`. Read-only. REST: [Get workspace](/api-reference/workspace/get-workspace) | none |
+
+## Balance
+
+Admins only. On TryPost Cloud, X posts and analytics are paid from the account's prepaid [balance](/knowledge-base/settings/balance). No tool adds funds or sends a failed post again: the account owner adds funds in the app, then anyone who publishes directly clicks **Retry** on the post. Self-hosted servers don't list this tool.
+
+| Tool | What it does | Key arguments |
+|------|--------------|---------------|
+| `get-balance-tool` | The balance of the account that owns the workspace: `balance` (US dollars, negative when overdrawn), `balance_formatted` and `auto_top_up` (`enabled`, `threshold`, `amount`, `monthly_limit`). Read-only. REST: [Get balance](/api-reference/balance/get-balance) | none |
 
 ## Platform
 

@@ -369,7 +369,7 @@ Network limits are checked when a post is scheduled or published; drafts can go 
 - **Media.** Each content type has its own media count, size, duration and aspect ratio rules, listed by [List content types](/api-reference/platform/list-content-types) and on each network's page, for example [Instagram](/platforms/instagram), [X](/platforms/x-twitter) or [TikTok](/platforms/tiktok).
 
 <Tip>
-  [Get post preview](/api-reference/posts/get-post-preview) returns the text the post's channel will receive (`sanitized_content`), its length and the account's limit. On X, TryPost Cloud writes links as `example(.)com` to keep the post out of X's link pricing (see [Links in posts](/platforms/x-twitter#links-in-posts)), and the preview shows that text.
+  [Get post preview](/api-reference/posts/get-post-preview) returns the text the post's channel will receive (`sanitized_content`), its length and the account's limit. For an X post, `x_cost` is what publishing it costs from your [balance](/knowledge-base/settings/balance#what-x-charges), in US dollars. Compare it with [Get balance](/api-reference/balance/get-balance): a post the balance doesn't cover fails, and you send it again with **Retry** in the app after adding funds.
 </Tip>
 
 ## Editing, deleting and errors

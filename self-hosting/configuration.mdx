@@ -702,7 +702,7 @@ TryPost checks each channel for posts you published directly on the network, sho
 
 ```env
 EXTERNAL_POSTS_IMPORT_LIMIT=50
-X_EXTERNAL_POSTS_IMPORT_DAYS=30
+X_PUBLICATION_BACKFILL_LIMIT=50
 EXTERNAL_POSTS_MATCH_WINDOW_MINUTES=120
 PUBLICATION_DISCOVERY_INTERVAL_HOURS=3
 X_PUBLICATION_DISCOVERY_INTERVAL_HOURS=24
@@ -712,11 +712,11 @@ PUBLICATION_DISCOVERY_OVERLAP_HOURS=6
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `EXTERNAL_POSTS_IMPORT_LIMIT` | `50` | Newest posts per channel imported into **Sent**. `0` turns the import off |
-| `X_EXTERNAL_POSTS_IMPORT_DAYS` | `30` | On X, only posts from the last N days are imported |
+| `X_PUBLICATION_BACKFILL_LIMIT` | `50` | Newest posts read from an X channel's history, once, when it is connected. X bills every read |
 | `EXTERNAL_POSTS_MATCH_WINDOW_MINUTES` | `120` | A network post within this many minutes of a TryPost post with the same text is treated as that post instead of being imported again |
 | `PUBLICATION_DISCOVERY_INTERVAL_HOURS` | `3` | How often channels are checked for new posts (1–24). Pick a divisor of 24 so the checks stay evenly spaced |
 | `X_PUBLICATION_DISCOVERY_INTERVAL_HOURS` | `24` | The same for X, kept separate because X bills every read |
-| `PUBLICATION_DISCOVERY_OVERLAP_HOURS` | `6` | Hours read back from the newest post already seen on each check |
+| `PUBLICATION_DISCOVERY_OVERLAP_HOURS` | `6` | Hours read back from the newest post already seen on each check. On X it applies only while `WALLET_ENABLED` is `false` |
 
 ## RSS feeds
 
@@ -819,6 +819,7 @@ LEGAL_PRIVACY_URL=https://trypost.it/privacy
 | `MEDIA_HEIC_MEMORY_LIMIT_MB`, `MEDIA_HEIC_MAP_LIMIT_MB`, `MEDIA_HEIC_DISK_LIMIT_MB`, `MEDIA_HEIC_AREA_LIMIT_MB`, `MEDIA_HEIC_WIDTH_LIMIT_PX`, `MEDIA_HEIC_HEIGHT_LIMIT_PX` | Imagick resource limits for decoding a HEIC upload |
 | `EXTERNAL_POSTS_MEDIA_REQUESTS_PER_MINUTE` | Network API calls per minute, per network, spent fetching the media of imported posts |
 | `RSS_FEEDS_FETCH_BUDGET_SECONDS`, `RSS_FEEDS_MAX_BACKOFF_MINUTES`, `RSS_FEEDS_MAX_RESPONSE_BYTES`, `RSS_FEEDS_OG_IMAGE_MAX_AGE_DAYS`, `RSS_FEEDS_OG_IMAGE_MAX_ITEMS`, `RSS_FEEDS_OG_IMAGE_MAX_PAGE_BYTES`, `RSS_FEEDS_REFRESH_COOLDOWN_MINUTES` | RSS fetch and back-off tuning |
+| `WALLET_ENABLED` (`false`) | TryPost Cloud only. Charges X requests to a prepaid [balance](/knowledge-base/settings/balance) topped up through Stripe. Keep it `false`: your X app is billed by X directly |
 | `FAVICON_API` | Host of the icons shown in the feed directory |
 | `TELEGRAM_DEEP_LINK` | Base of the **Open in Telegram** link (default `https://t.me`) |
 | `LINKEDIN_API`, `LINKEDIN_OAUTH_API`, `LINKEDIN_PAGE_API`, `X_API`, `FACEBOOK_GRAPH_API`, `FACEBOOK_RUPLOAD_HOST`, `INSTAGRAM_GRAPH_API`, `INSTAGRAM_AUTH_API`, `INSTAGRAM_OAUTH_URL`, `INSTAGRAM_OAUTH_API`, `INSTAGRAM_FACEBOOK_GRAPH_API`, `THREADS_GRAPH_API`, `THREADS_AUTH_API`, `THREADS_OAUTH_URL`, `TIKTOK_API`, `YOUTUBE_DATA_API`, `YOUTUBE_ANALYTICS_API`, `YOUTUBE_OAUTH_API`, `PINTEREST_API`, `TELEGRAM_API`, `DISCORD_API`, `DISCORD_OAUTH_API`, `GOOGLE_BUSINESS_ACCOUNT_MANAGEMENT_API`, `GOOGLE_BUSINESS_BUSINESS_INFORMATION_API`, `GOOGLE_BUSINESS_LOCAL_POSTS_API`, `GOOGLE_BUSINESS_OAUTH_API`, `GOOGLE_BUSINESS_DASHBOARD` | API host (and, for the Graph APIs, version) overrides for each network. Leave them unset |

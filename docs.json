@@ -203,6 +203,12 @@
             ]
           },
           {
+            "group": "Balance",
+            "pages": [
+              "GET /balance"
+            ]
+          },
+          {
             "group": "API keys",
             "pages": [
               "GET /api-keys",
