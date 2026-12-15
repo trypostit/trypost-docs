@@ -220,6 +220,7 @@ TryPost uses Laravel's task scheduler for several recurring jobs. The scheduler 
 | `analytics:dispatch-account-daily` | daily, 02:00 UTC | Collects daily follower and account numbers |
 | `analytics:dispatch-publication-discovery` | every 3 hours (X: every 24 hours) | Finds new posts on each channel, including ones made outside TryPost — see [`PUBLICATION_DISCOVERY_INTERVAL_HOURS`](/self-hosting/configuration#importing-posts-made-outside-trypost) |
 | `analytics:dispatch-publication-metrics` | daily, 03:00 UTC | Refreshes post metrics |
+| `wallets:reconcile`, `wallets:warn-x-posts-at-risk`, `wallets:check-stale-auto-top-ups` | hourly | Keep the prepaid [balance](/knowledge-base/settings/balance) of TryPost Cloud accounts correct and warn their owners. Run only when `WALLET_ENABLED` is `true`, which self-hosted installs don't need |
 | `posthog:sync-lifecycle-stages` | hourly | Sends each account's lifecycle stage to PostHog. Runs only when [PostHog](/self-hosting/configuration#posthog) is enabled |
 | `backup:database` | every `BACKUP_INTERVAL_HOURS` hours (default 6), on the hour, UTC | Backs the database up to your bucket. Runs only when [`BACKUP_ENABLED`](/self-hosting/configuration#database-backups-optional) is `true` |
 

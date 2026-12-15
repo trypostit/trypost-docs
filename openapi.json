@@ -70,6 +70,10 @@
       "description": "The workspace the API key belongs to."
     },
     {
+      "name": "Balance",
+      "description": "The prepaid balance that pays for X posts and analytics."
+    },
+    {
       "name": "API keys",
       "description": "Personal API keys for this workspace."
     },
@@ -250,7 +254,8 @@
                         "posting_goal": 5,
                         "max_content_length": 280,
                         "long_posts": false,
-                        "verified_badge": null
+                        "verified_badge": null,
+                        "analytics_enabled": true
                       },
                       "labels": [
                         {
@@ -595,7 +600,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -861,7 +867,8 @@
                         "posting_goal": 5,
                         "max_content_length": 280,
                         "long_posts": false,
-                        "verified_badge": null
+                        "verified_badge": null,
+                        "analytics_enabled": true
                       },
                       "labels": [
                         {
@@ -933,7 +940,8 @@
                         "posting_goal": 5,
                         "max_content_length": 800,
                         "long_posts": false,
-                        "verified_badge": null
+                        "verified_badge": null,
+                        "analytics_enabled": true
                       },
                       "labels": [
                         {
@@ -1055,7 +1063,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -1284,7 +1293,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -1481,6 +1491,7 @@
                   "post_id": "9d3c1f2a-6b4e-4c8a-9f1e-2a7b5c8d0e41",
                   "original_content": "We just shipped scheduled threads. Here is how they work.",
                   "original_length": 57,
+                  "x_cost": 0.03,
                   "platform": "x",
                   "content_type": "x_post",
                   "sanitized_content": "We just shipped scheduled threads. Here is how they work.",
@@ -2336,7 +2347,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -2459,7 +2471,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -2629,7 +2642,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -2742,7 +2756,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -2879,7 +2894,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -3045,7 +3061,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -3270,7 +3287,8 @@
                       "posting_goal": 5,
                       "max_content_length": 280,
                       "long_posts": false,
-                      "verified_badge": null
+                      "verified_badge": null,
+                      "analytics_enabled": true
                     },
                     "labels": [
                       {
@@ -3592,7 +3610,8 @@
                       "posting_goal": 5,
                       "max_content_length": 280,
                       "long_posts": false,
-                      "verified_badge": null
+                      "verified_badge": null,
+                      "analytics_enabled": true
                     },
                     {
                       "id": "9c8b7a69-4c5d-4e6f-8a0b-2c3d4e5f6071",
@@ -3605,7 +3624,8 @@
                       "posting_goal": null,
                       "max_content_length": 2200,
                       "long_posts": false,
-                      "verified_badge": null
+                      "verified_badge": null,
+                      "analytics_enabled": true
                     }
                   ],
                   "links": {
@@ -4899,7 +4919,8 @@
                     "posting_goal": 5,
                     "max_content_length": 280,
                     "long_posts": false,
-                    "verified_badge": null
+                    "verified_badge": null,
+                    "analytics_enabled": true
                   },
                   "labels": [
                     {
@@ -7992,6 +8013,50 @@
         }
       }
     },
+    "/balance": {
+      "get": {
+        "tags": [
+          "Balance"
+        ],
+        "summary": "Get balance",
+        "operationId": "getBalance",
+        "description": "Returns the prepaid balance of the account that owns the workspace, and its auto top-up settings. The balance pays for X posts and X analytics. Funds are added in the app by the account owner, under **Settings → Billing → Balance**. Self-hosted servers have no balance and answer `404`.",
+        "responses": {
+          "200": {
+            "description": "The balance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                },
+                "example": {
+                  "balance": 12.345,
+                  "balance_formatted": "$12.345",
+                  "auto_top_up": {
+                    "enabled": true,
+                    "threshold": 5,
+                    "amount": 10,
+                    "monthly_limit": 50
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
     "/api-keys": {
       "get": {
         "tags": [
@@ -9084,7 +9149,8 @@
                         "posting_goal": null,
                         "max_content_length": 2200,
                         "long_posts": false,
-                        "verified_badge": null
+                        "verified_badge": null,
+                        "analytics_enabled": true
                       },
                       "published_items_count": 12
                     }
@@ -10575,6 +10641,10 @@
               null
             ],
             "description": "X checkmark; `null` on other networks or unverified accounts. A badge alone does not mean long posts: read `long_posts`."
+          },
+          "analytics_enabled": {
+            "type": "boolean",
+            "description": "`false` on an X channel whose Insights the account owner has not turned on: its numbers stay as of their last update. `true` on every other channel."
           }
         }
       },
@@ -11918,7 +11988,8 @@
               "posting_goal": 5,
               "max_content_length": 280,
               "long_posts": false,
-              "verified_badge": null
+              "verified_badge": null,
+              "analytics_enabled": true
             },
             "labels": [
               {
@@ -12565,7 +12636,7 @@
       },
       "PostPreview": {
         "type": "object",
-        "description": "Without a channel only `post_id`, `original_content` and `original_length` are returned.",
+        "description": "Without a channel only `post_id`, `original_content`, `original_length` and `x_cost` are returned.",
         "properties": {
           "post_id": {
             "type": "string",
@@ -12577,6 +12648,13 @@
           "original_length": {
             "type": "integer",
             "description": "Characters (code points) of the stored content."
+          },
+          "x_cost": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "What sending the post to X still costs from the account's balance, in US dollars: the post, each thread reply and each image with alt text. `null` for a post that is not on X and for a post that can no longer go out (published, or failed for anything but the balance)."
           },
           "platform": {
             "allOf": [
@@ -14033,6 +14111,49 @@
             "examples": [
               "2026-09-01 10:00:00"
             ]
+          }
+        }
+      },
+      "Balance": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "number",
+            "description": "Balance in US dollars. Negative when overdrawn."
+          },
+          "balance_formatted": {
+            "type": "string",
+            "description": "The balance as text, for example `$12.345`."
+          },
+          "auto_top_up": {
+            "type": "object",
+            "description": "Auto top-up settings, in whole US dollars.",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "threshold": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "A top-up starts when the balance falls below this. `null` when never set."
+              },
+              "amount": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Amount added each time. `null` when never set."
+              },
+              "monthly_limit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "The most auto top-up may charge in a calendar month. `null` for no limit."
+              }
+            }
           }
         }
       },
