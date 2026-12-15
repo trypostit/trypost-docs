@@ -77,7 +77,7 @@ TryPost warns you where it matters: in the composer, and on the **Insights** and
 
 ### Emails
 
-The account owner gets an email when:
+The account owner gets an email when one of these happens. These emails can't be turned off.
 
 | Email | When |
 | --- | --- |
@@ -87,7 +87,7 @@ The account owner gets an email when:
 | **Auto top-up failed: add funds to your balance** | An automatic top-up was declined, so auto top-up is off. |
 | **Auto top-up paused: monthly limit reached** | An automatic top-up was skipped for the monthly limit. |
 | *count* **scheduled X posts may not publish** | X posts scheduled in the next 24 hours cost more than your balance and auto top-up can't cover them. Checked every hour, with at most one email a day and one warning per post. |
-| *count* **X posts weren't published: not enough funds** | X posts failed because the balance ran out. At most one email an hour, listing them. |
+| *count* **X posts weren't published: not enough funds** | X posts failed because the balance ran out. At most one email an hour, listing them, instead of a **Post failed** email for each. |
 
 ## Charges returned to your balance
 
@@ -99,7 +99,7 @@ When a request doesn't go through, its charge comes back to your balance. Funds 
 
 ### Card refunds and chargebacks
 
-If a top-up is refunded to your card on request to support, or disputed with your bank, the same amount comes off your balance. That can take the balance below zero, and nothing paid from it runs until you add enough funds again. A dispute you win at your bank also turns auto top-up off.
+If a top-up is refunded to your card on request to support, or your bank decides a dispute in your favor, the same amount comes off your balance. That can take the balance below zero, and nothing paid from it runs until you add enough funds again. A dispute decided in your favor also turns auto top-up off.
 
 ## X
 
@@ -150,7 +150,7 @@ For example, a channel that publishes 20 posts a month costs about 20 × \$0.035
 
 ### When the balance runs out on X
 
-- **Publishing:** before a post goes out, TryPost checks that the balance covers the whole post, thread and alt text included, so a thread never stops halfway for lack of funds. When it doesn't, the post fails with "Your balance doesn't cover this post on X. Add funds, then choose Retry." and nothing is sent to X. After you add funds, click **Retry** on the post.
+- **Publishing:** before a post goes out, TryPost checks that the balance covers the whole post, thread and alt text included. When it doesn't, the post fails with "Your balance doesn't cover this post on X. Add funds, then choose Retry." and nothing is sent to X. After you add funds, click **Retry** on the post. If other charges use up the balance while a thread is going out, the thread stops there, and **Retry** continues from the next post without repeating the ones already live.
 - **Composer:** you can still schedule X posts, since funds or auto top-up may arrive before they go out. When the balance doesn't cover the post, the X card says "Your balance doesn't cover this post on X" and only **Publish now** is off until you add funds.
 - **Analytics:** reads are skipped until there are funds again. The channel's Insights keeps the numbers it already has and says that your balance doesn't cover them. They update again after you add funds.
 

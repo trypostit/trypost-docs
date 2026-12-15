@@ -712,7 +712,7 @@ PUBLICATION_DISCOVERY_OVERLAP_HOURS=6
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `EXTERNAL_POSTS_IMPORT_LIMIT` | `50` | Newest posts per channel imported into **Sent**. `0` turns the import off |
-| `X_PUBLICATION_BACKFILL_LIMIT` | `50` | Newest posts read from an X channel's history, once, when it is connected. X bills every read |
+| `X_PUBLICATION_BACKFILL_LIMIT` | `50` | Newest posts read from an X channel's history, once, when it is connected. X bills every read. `0` turns it off, and so does anything below `5`, the smallest page X serves |
 | `EXTERNAL_POSTS_MATCH_WINDOW_MINUTES` | `120` | A network post within this many minutes of a TryPost post with the same text is treated as that post instead of being imported again |
 | `PUBLICATION_DISCOVERY_INTERVAL_HOURS` | `3` | How often channels are checked for new posts (1–24). Pick a divisor of 24 so the checks stay evenly spaced |
 | `X_PUBLICATION_DISCOVERY_INTERVAL_HOURS` | `24` | The same for X, kept separate because X bills every read |
