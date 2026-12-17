@@ -11492,7 +11492,7 @@
       },
       "PlatformMetaGoogleBusiness": {
         "type": "object",
-        "title": "Google Business Profile",
+        "title": "Google Business",
         "description": "Settings for `google_business_post`. An `EVENT` or `OFFER` needs `event.title`, `event.start_date` and `event.end_date` (the title is the offer title), and cannot end before it starts.",
         "properties": {
           "topic_type": {

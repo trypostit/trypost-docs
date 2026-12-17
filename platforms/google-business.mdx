@@ -1,21 +1,21 @@
 ---
-title: "Google Business Profile"
-description: "Connect a Google Business Profile location to TryPost and publish posts to it."
+title: "Google Business"
+description: "Connect a Google Business location to TryPost and publish posts to it."
 icon: "google"
 ---
 
-# Google Business Profile
+# Google Business
 
-TryPost publishes posts to your Google Business Profile — updates, events and offers that appear on your Business Profile in Google Search and Maps. Each connected channel is one business **location**.
+TryPost publishes posts to your Google Business — updates, events and offers that appear on your Business Profile in Google Search and Maps. Each connected channel is one business **location**.
 
 ## Connect your account
 
 1. In the sidebar, open **Channels** and click **Connect channel** (or use **New** > **Connect a new channel**)
-2. Choose **Google Business Profile** and click **Connect Google Business Profile**
+2. Choose **Google Business** and click **Connect Google Business**
 3. Sign in with the Google account that manages your business and allow every permission
 4. On the **Select accounts** page, tick the locations you want (each card is marked **Location**) and click **Finish connection**
 
-Every location of every Business account that login manages is listed, except locations Google does not allow to post. If none is found, TryPost shows *No Google Business Profile locations found. Verify your business first.* After you finish, TryPost opens the new channel's **Publish** page and asks how many times a week you want to post. See [Connecting channels](/knowledge-base/channels/connecting) for the full flow.
+Every location of every Business account that login manages is listed, except locations Google does not allow to post. If none is found, TryPost shows *No Google Business locations found. Verify your business first.* After you finish, TryPost opens the new channel's **Publish** page and asks how many times a week you want to post. See [Connecting channels](/knowledge-base/channels/connecting) for the full flow.
 
 <Tip>
   Managing locations from more than one Google login? Use **Switch account** on the confirmation page: Google asks which account to use again.
@@ -76,7 +76,7 @@ TryPost cannot edit or delete a post on Google after it is published. Deleting i
 
 ## Insights
 
-Google Business Profile is not included in [Insights](/knowledge-base/insights/overview), and it cannot be a [Repurpose](/knowledge-base/repurpose) destination.
+Google Business is not included in [Insights](/knowledge-base/insights/overview), and it cannot be a [Repurpose](/knowledge-base/repurpose) destination.
 
 ## OAuth scopes
 
@@ -86,8 +86,8 @@ Google Business Profile is not included in [Insights](/knowledge-base/insights/o
 
 ## Self-hosting setup
 
-<Accordion title="Configure Google Business Profile API credentials">
-  Google Business Profile uses its **own** Google OAuth client, separate from the one for YouTube and Google login, so the sensitive `business.manage` scope never sends your YouTube app back into Google's review.
+<Accordion title="Configure Google Business API credentials">
+  Google Business uses its **own** Google OAuth client, separate from the one for YouTube and Google login, so the sensitive `business.manage` scope never sends your YouTube app back into Google's review.
 
   1. In the [Google Cloud Console](https://console.cloud.google.com/), create or choose a project
   2. Request access to the Business Profile APIs. Google approves it manually and the API quota stays at 0 until it does; check Google's current eligibility rules (a verified, active Business Profile) before you apply
@@ -102,5 +102,5 @@ Google Business Profile is not included in [Insights](/knowledge-base/insights/o
   GOOGLE_BUSINESS_CLIENT_REDIRECT="${APP_URL}/accounts/google-business/callback"
   ```
 
-  Hide Google Business Profile with `GOOGLE_BUSINESS_ENABLED=false`. The scheduler must be running for posts to leave **In review by Google** — see [Production setup](/self-hosting/production#scheduled-tasks-cron).
+  Hide Google Business with `GOOGLE_BUSINESS_ENABLED=false`. The scheduler must be running for posts to leave **In review by Google** — see [Production setup](/self-hosting/production#scheduled-tasks-cron).
 </Accordion>

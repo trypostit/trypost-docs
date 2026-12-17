@@ -424,7 +424,7 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_CLIENT_REDIRECT="${APP_URL}/accounts/youtube/callback"
 
-# Google Business Profile (its own Google OAuth client, separate from YouTube)
+# Google Business (its own Google OAuth client, separate from YouTube)
 GOOGLE_BUSINESS_CLIENT_ID=
 GOOGLE_BUSINESS_CLIENT_SECRET=
 GOOGLE_BUSINESS_CLIENT_REDIRECT="${APP_URL}/accounts/google-business/callback"
@@ -601,7 +601,7 @@ Results use GIPHY's strictest rating (`g`). Each user can load 30 pages of GIPHY
 
 ### Google Drive and Google Photos
 
-Both use one Google "media" OAuth client (a Web application client), separate from the YouTube and Google Business Profile clients — nothing falls back to `GOOGLE_CLIENT_ID`.
+Both use one Google "media" OAuth client (a Web application client), separate from the YouTube and Google Business clients — nothing falls back to `GOOGLE_CLIENT_ID`.
 
 ```env
 GOOGLE_MEDIA_CLIENT_ID=

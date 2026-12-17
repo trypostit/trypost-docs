@@ -13,22 +13,72 @@ Every connected channel has a daily posting limit: the most posts TryPost sends 
 
 ## Limits per network
 
-| Network | Posts per channel in 24 hours |
-| --- | --- |
-| LinkedIn (profile) | 50 |
-| LinkedIn Page | 50 |
-| X | 50, or 100 for an account with a verification badge (blue, business or government) |
-| TikTok | 15 |
-| YouTube | 15 |
-| Facebook Page | 35, of which at most 30 can be Reels |
-| Instagram (both connection methods) | 50 |
-| Threads | 250 |
-| Pinterest | 25 |
-| Bluesky | 100 |
-| Mastodon | 100 |
-| Telegram | 100 |
-| Discord | 100 |
-| Google Business Profile | 50 |
+<table className="w-full border-collapse">
+  <thead>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <th className="py-2 pr-4 text-left">Network</th>
+      <th className="py-2 text-left">Posts per channel in 24 hours</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="linkedin" iconType="brands" size={16} /> <span className="ml-2">LinkedIn (profile)</span></td>
+      <td className="py-2"><strong>50</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="linkedin" iconType="brands" size={16} /> <span className="ml-2">LinkedIn Page</span></td>
+      <td className="py-2"><strong>50</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="x-twitter" iconType="brands" size={16} /> <span className="ml-2">X</span></td>
+      <td className="py-2"><strong>50</strong>, or 100 for an account with a verification badge (blue, business or government)</td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="tiktok" iconType="brands" size={16} /> <span className="ml-2">TikTok</span></td>
+      <td className="py-2"><strong>15</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="youtube" iconType="brands" size={16} /> <span className="ml-2">YouTube</span></td>
+      <td className="py-2"><strong>15</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="facebook" iconType="brands" size={16} /> <span className="ml-2">Facebook Page</span></td>
+      <td className="py-2"><strong>35</strong>, of which at most 30 can be Reels</td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="instagram" iconType="brands" size={16} /> <span className="ml-2">Instagram (both connection methods)</span></td>
+      <td className="py-2"><strong>50</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="threads" iconType="brands" size={16} /> <span className="ml-2">Threads</span></td>
+      <td className="py-2"><strong>250</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="pinterest" iconType="brands" size={16} /> <span className="ml-2">Pinterest</span></td>
+      <td className="py-2"><strong>25</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="bluesky" iconType="brands" size={16} /> <span className="ml-2">Bluesky</span></td>
+      <td className="py-2"><strong>100</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="mastodon" iconType="brands" size={16} /> <span className="ml-2">Mastodon</span></td>
+      <td className="py-2"><strong>100</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="telegram" iconType="brands" size={16} /> <span className="ml-2">Telegram</span></td>
+      <td className="py-2"><strong>100</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="discord" iconType="brands" size={16} /> <span className="ml-2">Discord</span></td>
+      <td className="py-2"><strong>100</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 whitespace-nowrap"><Icon icon="google" iconType="brands" size={16} /> <span className="ml-2">Google Business</span></td>
+      <td className="py-2"><strong>50</strong></td>
+    </tr>
+  </tbody>
+</table>
 
 TryPost reads an X account's badge when you connect it and checks it again once a day.
 
