@@ -316,7 +316,8 @@
               "knowledge-base/media",
               "knowledge-base/publish/queue",
               "knowledge-base/publish/approvals",
-              "knowledge-base/publish/recurring-posts"
+              "knowledge-base/publish/recurring-posts",
+              "knowledge-base/publish/daily-posting-limits"
             ]
           },
           {
