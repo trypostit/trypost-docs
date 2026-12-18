@@ -126,13 +126,16 @@ A post that comes due after its channel already sent its limit fails. Nothing is
 | --- | --- |
 | This channel reached its limit of *50* posts on *LinkedIn* in 24 hours. Use "Publish Now" later or reschedule this post. | The channel sent its limit. |
 | This Page reached its limit of *30* Reels in 24 hours. Use "Publish Now" later or reschedule this post. | A Facebook Page sent its Reels limit. |
-| *Instagram* says this account has no posts left for today. Use "Publish Now" later or reschedule this post. | Instagram or Threads answered that the account has used up its own publishing quota. |
+| *Instagram* says this account has no posts left for today. Use "Publish Now" later or reschedule this post. | Instagram, Threads or TikTok answered that the account has used up its own daily quota. |
 
 As for any failed post, TryPost sends the **Post failed** [email](/knowledge-base/settings/notifications) and the `post.failed` [webhook](/knowledge-base/settings/webhooks) event.
 
-### Instagram and Threads quotas
+### Network quotas
 
-Instagram and Threads also keep their own publishing quota for each account. Before an Instagram or Threads post goes out, TryPost asks the network how much of it is left. Posts made outside TryPost count there, so a post can fail for the network's quota even when the channel is under TryPost's limit. If the network doesn't answer, the post goes out as usual.
+Instagram, Threads and TikTok also keep their own daily quota for each account. Posts made outside TryPost count there, so a post can fail for the network's quota even when the channel is under TryPost's limit.
+
+- **Instagram and Threads:** before a post goes out, TryPost asks the network how much of the quota is left. If the network doesn't answer, the post goes out as usual.
+- **TikTok:** when TikTok answers that the account has posted too much today, the post fails at once. TikTok sets this cap per creator account, shared by every app; it is usually around 15 posts a day and varies by account.
 
 ## Stay under the limit
 
