@@ -424,7 +424,7 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_CLIENT_REDIRECT="${APP_URL}/accounts/youtube/callback"
 
-# Google Business Profile (its own Google OAuth client, separate from YouTube)
+# Google Business (its own Google OAuth client, separate from YouTube)
 GOOGLE_BUSINESS_CLIENT_ID=
 GOOGLE_BUSINESS_CLIENT_SECRET=
 GOOGLE_BUSINESS_CLIENT_REDIRECT="${APP_URL}/accounts/google-business/callback"
@@ -487,6 +487,34 @@ GOOGLE_BUSINESS_ENABLED=true
 ```
 
 Set any platform to `false` to hide it from the UI and stop its queue worker. All platforms are enabled by default. The Instagram card shows while either Instagram method is on, and the LinkedIn card while either LinkedIn type is on.
+
+### Daily posting limits
+
+Each channel sends at most a set number of posts through TryPost in any 24 hours; a post that comes due over it fails and can be sent again later. How they count is in [Daily posting limits](/knowledge-base/publish/daily-posting-limits). The defaults are the Cloud limits:
+
+```env
+LINKEDIN_DAILY_POST_LIMIT=50
+LINKEDIN_PAGE_DAILY_POST_LIMIT=50
+X_DAILY_POST_LIMIT=50
+X_DAILY_POST_LIMIT_VERIFIED=100
+TIKTOK_DAILY_POST_LIMIT=15
+YOUTUBE_DAILY_POST_LIMIT=15
+FACEBOOK_DAILY_POST_LIMIT=35
+FACEBOOK_DAILY_REEL_LIMIT=30
+INSTAGRAM_DAILY_POST_LIMIT=50
+INSTAGRAM_FACEBOOK_DAILY_POST_LIMIT=50
+THREADS_DAILY_POST_LIMIT=250
+PINTEREST_DAILY_POST_LIMIT=25
+BLUESKY_DAILY_POST_LIMIT=100
+MASTODON_DAILY_POST_LIMIT=100
+TELEGRAM_DAILY_POST_LIMIT=100
+DISCORD_DAILY_POST_LIMIT=100
+GOOGLE_BUSINESS_DAILY_POST_LIMIT=50
+```
+
+`X_DAILY_POST_LIMIT_VERIFIED` applies to an X account with a verification badge, and `FACEBOOK_DAILY_REEL_LIMIT` to the Reels of a Facebook Page, on top of its post limit. `INSTAGRAM_DAILY_POST_LIMIT` is for Instagram connected directly, `INSTAGRAM_FACEBOOK_DAILY_POST_LIMIT` for Instagram connected through Facebook.
+
+Leave a variable out to keep its default. A limit cannot be turned off: each value is read as a whole number, so set a higher number to raise it. An empty or non-numeric value reads as `0`, which fails every post on that network. Instagram's and Threads' own publishing quotas still apply whatever you set.
 
 ## Repurpose
 
@@ -573,7 +601,7 @@ Results use GIPHY's strictest rating (`g`). Each user can load 30 pages of GIPHY
 
 ### Google Drive and Google Photos
 
-Both use one Google "media" OAuth client (a Web application client), separate from the YouTube and Google Business Profile clients — nothing falls back to `GOOGLE_CLIENT_ID`.
+Both use one Google "media" OAuth client (a Web application client), separate from the YouTube and Google Business clients — nothing falls back to `GOOGLE_CLIENT_ID`.
 
 ```env
 GOOGLE_MEDIA_CLIENT_ID=

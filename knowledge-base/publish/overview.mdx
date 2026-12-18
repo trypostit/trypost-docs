@@ -105,7 +105,7 @@ Each post card has buttons and a menu. What you see depends on the post's status
 | **See post insights** | Open the post's metrics. See [Channel insights](/knowledge-base/insights/channel-insights). |
 | **Post Details** | Show the full post, its channels, who created it and, once sent, its metrics. |
 
-Posts that are **Publishing**, **Published** or **Failed** cannot be edited or deleted. To try again, duplicate the post. The exception is an X post that failed because your [balance](/knowledge-base/settings/balance#when-the-balance-runs-out-on-x) didn't cover it: add funds, then click **Retry** on the post. A post that was deleted on the network can be deleted from TryPost. Deleting a post never removes it from the network.
+Posts that are **Publishing**, **Published** or **Failed** cannot be edited or deleted. To try again, duplicate the post. The exception is an X post that failed because your [balance](/knowledge-base/settings/balance#when-the-balance-runs-out-on-x) didn't cover it: add funds, then click **Retry** on the post. A post that failed because its channel reached its [daily posting limit](/knowledge-base/publish/daily-posting-limits) can be edited, sent again with **Publish Now**, or deleted. A post that was deleted on the network can be deleted from TryPost. Deleting a post never removes it from the network.
 
 ## Statuses
 
@@ -132,7 +132,7 @@ A published YouTube Short with a cover image of its own can show **Warning**. Yo
 
 ### Why a post failed
 
-A failed post shows **Why it failed** with a plain reason and the **Message from the network**. The reasons are:
+A failed post shows **Why it failed** with a plain reason and the **Message from the network** (for a daily posting limit, TryPost's own message instead). The reasons are:
 
 - The network didn't accept the media format, size or length. See [Media](/knowledge-base/media).
 - The network is limiting how often this channel can post.
@@ -142,6 +142,7 @@ A failed post shows **Why it failed** with a plain reason and the **Message from
 - The channel's connection expired. Reconnect it in [Channel settings](/knowledge-base/channels/settings).
 - Publishing stopped before the network confirmed the post.
 - Your [balance](/knowledge-base/settings/balance#when-the-balance-runs-out-on-x) doesn't cover this post on X. Add funds, then click **Retry**.
+- This channel reached its daily posting limit, so TryPost didn't send the post. See [Daily posting limits](/knowledge-base/publish/daily-posting-limits).
 - We couldn't publish this post. (the network gave no reason TryPost recognizes)
 
 A post that is longer than the network allows fails with a message such as "This post has 312 characters, but X allows 280."

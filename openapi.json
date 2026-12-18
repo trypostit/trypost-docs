@@ -1104,7 +1104,7 @@
         ],
         "summary": "Update post",
         "operationId": "updatePost",
-        "description": "Updates a post. Only the fields you send change. The social account is fixed (`social_account_id` is refused), and so is `platforms`.\n\n`content_type` and `meta` are top-level fields. `meta` is merged with the stored settings: send `null` for a key to clear it (string, list and object settings; boolean settings cannot be cleared, so send `true` or `false`); `thread_replies` replaces the whole list; `poll` is merged key by key, its `options` replaced as a list. Validation errors name the field directly (`meta.privacy_level`, `content_type`). `media` replaces the post's media; `label_ids` replaces its labels.\n\n`status: publishing` publishes the post now; `scheduled` schedules it at `scheduled_at`, in the queue (`queue`), or keeps its future `scheduled_at`; `draft` unschedules it (it is no longer published; the last `scheduled_at` stays on the draft). When scheduling or publishing, the content type must fit the media and the required settings must be present.\n\nPosts that are publishing, published or failed cannot be edited: the request returns `422` with `This post has already been processed and cannot be re-published. Duplicate it to try again.`\n\nOn this endpoint an invalid body may answer `422` before the `404` check of a post of another workspace.",
+        "description": "Updates a post. Only the fields you send change. The social account is fixed (`social_account_id` is refused), and so is `platforms`.\n\n`content_type` and `meta` are top-level fields. `meta` is merged with the stored settings: send `null` for a key to clear it (string, list and object settings; boolean settings cannot be cleared, so send `true` or `false`); `thread_replies` replaces the whole list; `poll` is merged key by key, its `options` replaced as a list. Validation errors name the field directly (`meta.privacy_level`, `content_type`). `media` replaces the post's media; `label_ids` replaces its labels.\n\n`status: publishing` publishes the post now; `scheduled` schedules it at `scheduled_at`, in the queue (`queue`), or keeps its future `scheduled_at`; `draft` unschedules it (it is no longer published; the last `scheduled_at` stays on the draft). When scheduling or publishing, the content type must fit the media and the required settings must be present.\n\nPosts that are publishing, published or failed cannot be edited: the request returns `422` with `This post has already been processed and cannot be re-published. Duplicate it to try again.` The exception is a post that failed because its channel reached its daily posting limit (its `error_message` names the limit): it never reached the network, so it can be sent again with a `status` (`publishing`, `scheduled` or `draft`). An update of it without `status` returns `422` and the post stays failed.\n\nOn this endpoint an invalid body may answer `422` before the `404` check of a post of another workspace.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1340,7 +1340,7 @@
         ],
         "summary": "Delete post",
         "operationId": "deletePost",
-        "description": "Deletes a post that has not been sent, with its media. Nothing is removed from the network. Posts that are publishing, published or failed cannot be deleted: the request returns `422` with `Sent posts cannot be deleted.` on `post`. A published post that was deleted on the network (`publish_status: deleted`) can be deleted.",
+        "description": "Deletes a post that has not been sent, with its media. Nothing is removed from the network. Posts that are publishing, published or failed cannot be deleted: the request returns `422` with `Sent posts cannot be deleted.` on `post`. A post that failed because its channel reached its daily posting limit can be deleted. A published post that was deleted on the network (`publish_status: deleted`) can be deleted.",
         "responses": {
           "204": {
             "description": "Deleted."
@@ -2804,7 +2804,7 @@
         ],
         "summary": "Upload media",
         "operationId": "uploadPostMedia",
-        "description": "Uploads one file as `multipart/form-data` and appends it to the post's media. Accepted files: JPEG, PNG, GIF and WebP images (HEIC and HEIF too when the server can convert them, stored as JPEG), MP4 and MOV videos, and PDF documents. Size caps: 10 MB per image (and at most about 67 megapixels, 8192 \u00d7 8192 pixels in total), 1 GB per video, 100 MB per PDF. Each network enforces its own, usually smaller, caps when the post is scheduled or published (`GET /content-types`). A type the post's channel does not accept fails with `422`: `This file type is not supported by the post's channel.` Posts that are publishing, published or failed cannot take media: `422` on `post` with `This post has already been processed and cannot be re-published. Duplicate it to try again.` On Pinterest and TikTok the content type is chosen again from the post's media, as on create. A poll (`x_poll`, `mastodon_poll` or `threads_poll`) takes no media: `422` on `media` with `This post type can't include media. Change the post type to add media.`",
+        "description": "Uploads one file as `multipart/form-data` and appends it to the post's media. Accepted files: JPEG, PNG, GIF and WebP images (HEIC and HEIF too when the server can convert them, stored as JPEG), MP4 and MOV videos, and PDF documents. Size caps: 10 MB per image (and at most about 67 megapixels, 8192 \u00d7 8192 pixels in total), 1 GB per video, 100 MB per PDF. Each network enforces its own, usually smaller, caps when the post is scheduled or published (`GET /content-types`). A type the post's channel does not accept fails with `422`: `This file type is not supported by the post's channel.` Posts that are publishing, published or failed cannot take media, except a post that failed for its channel's daily posting limit (it stays failed until you send it again with `status`): `422` on `post` with `This post has already been processed and cannot be re-published. Duplicate it to try again.` On Pinterest and TikTok the content type is chosen again from the post's media, as on create. A poll (`x_poll`, `mastodon_poll` or `threads_poll`) takes no media: `422` on `media` with `This post type can't include media. Change the post type to add media.`",
         "requestBody": {
           "required": true,
           "content": {
@@ -2948,7 +2948,7 @@
         ],
         "summary": "Attach media from upload",
         "operationId": "attachMediaFromUpload",
-        "description": "Appends a file uploaded earlier (`POST /uploads` or a signed upload URL) to the post's media. The token is spent by this post. An unknown or expired token fails with `422` on `upload_token`: `This upload expired. Add the file again.` A type the post's channel does not accept fails with `422`. Posts that are publishing, published or failed cannot take media: `422` on `post` with `This post has already been processed and cannot be re-published. Duplicate it to try again.` On Pinterest and TikTok the content type is chosen again from the post's media, as on create. A poll (`x_poll`, `mastodon_poll` or `threads_poll`) takes no media: `422` on `media` with `This post type can't include media. Change the post type to add media.`",
+        "description": "Appends a file uploaded earlier (`POST /uploads` or a signed upload URL) to the post's media. The token is spent by this post. An unknown or expired token fails with `422` on `upload_token`: `This upload expired. Add the file again.` A type the post's channel does not accept fails with `422`. Posts that are publishing, published or failed cannot take media, except a post that failed for its channel's daily posting limit (it stays failed until you send it again with `status`): `422` on `post` with `This post has already been processed and cannot be re-published. Duplicate it to try again.` On Pinterest and TikTok the content type is chosen again from the post's media, as on create. A poll (`x_poll`, `mastodon_poll` or `threads_poll`) takes no media: `422` on `media` with `This post type can't include media. Change the post type to add media.`",
         "requestBody": {
           "required": true,
           "content": {
@@ -3115,7 +3115,7 @@
         ],
         "summary": "Attach media from URL",
         "operationId": "attachMediaFromUrl",
-        "description": "Downloads up to 10 public files and appends them to the post's media. Each URL must serve the file itself: redirects are not followed, and web pages, private-network hosts and files over the type's size cap are refused. Each download must finish within 20 seconds. Only the types the post's channel accepts are kept. URLs that could not be attached are listed in `failed_urls`, and `failures` gives the reason of each. Posts that are publishing, published or failed cannot take media: when a file was downloaded, the request fails with `422` on `post` with `This post has already been processed and cannot be re-published. Duplicate it to try again.` Accepted files: JPEG, PNG, GIF and WebP images (HEIC and HEIF too when the server can convert them, stored as JPEG), MP4 and MOV videos, and PDF documents. Size caps: 10 MB per image (and at most about 67 megapixels, 8192 \u00d7 8192 pixels in total), 1 GB per video, 100 MB per PDF. Each network enforces its own, usually smaller, caps when the post is scheduled or published (`GET /content-types`). On Pinterest and TikTok the content type is chosen again from the post's media, as on create. A poll (`x_poll`, `mastodon_poll` or `threads_poll`) takes no media: `422` on `urls` with `This post type can't include media. Change the post type to add media.`, before anything is downloaded.",
+        "description": "Downloads up to 10 public files and appends them to the post's media. Each URL must serve the file itself: redirects are not followed, and web pages, private-network hosts and files over the type's size cap are refused. Each download must finish within 20 seconds. Only the types the post's channel accepts are kept. URLs that could not be attached are listed in `failed_urls`, and `failures` gives the reason of each. Posts that are publishing, published or failed cannot take media, except a post that failed for its channel's daily posting limit (it stays failed until you send it again with `status`): when a file was downloaded, the request fails with `422` on `post` with `This post has already been processed and cannot be re-published. Duplicate it to try again.` Accepted files: JPEG, PNG, GIF and WebP images (HEIC and HEIF too when the server can convert them, stored as JPEG), MP4 and MOV videos, and PDF documents. Size caps: 10 MB per image (and at most about 67 megapixels, 8192 \u00d7 8192 pixels in total), 1 GB per video, 100 MB per PDF. Each network enforces its own, usually smaller, caps when the post is scheduled or published (`GET /content-types`). On Pinterest and TikTok the content type is chosen again from the post's media, as on create. A poll (`x_poll`, `mastodon_poll` or `threads_poll`) takes no media: `422` on `urls` with `This post type can't include media. Change the post type to add media.`, before anything is downloaded.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4820,7 +4820,7 @@
         ],
         "summary": "Move post to queue slot",
         "operationId": "movePostToQueueSlot",
-        "description": "Moves a scheduled post of this channel (queued or custom time) onto one of the channel's free slots, as a queued post. Take `slot_at` from `GET /channels/{account}/queue/slots`. A slot that is taken, not in the posting schedule, more than 90 days away or held by a pending request returns `422` on `slot_at`; so does a post that is not scheduled on this channel.",
+        "description": "Moves a scheduled post of this channel (queued or custom time) onto one of the channel's free slots, as a queued post. Take `slot_at` from `GET /channels/{account}/queue/slots`. A slot that is taken, not in the posting schedule, more than 90 days away or held by a pending request returns `422` on `slot_at`; so does a post that is not scheduled on this channel. A post of this channel that failed because the channel reached its daily posting limit can also be moved, and is sent again at that slot.",
         "requestBody": {
           "required": true,
           "content": {
@@ -11492,7 +11492,7 @@
       },
       "PlatformMetaGoogleBusiness": {
         "type": "object",
-        "title": "Google Business Profile",
+        "title": "Google Business",
         "description": "Settings for `google_business_post`. An `EVENT` or `OFFER` needs `event.title`, `event.start_date` and `event.end_date` (the title is the offer title), and cannot end before it starts.",
         "properties": {
           "topic_type": {
@@ -12654,7 +12654,7 @@
               "number",
               "null"
             ],
-            "description": "What sending the post to X still costs from the account's balance, in US dollars: the post, each thread reply and each image with alt text. `null` for a post that is not on X and for a post that can no longer go out (published, or failed for anything but the balance)."
+            "description": "What sending the post to X still costs from the account's balance, in US dollars: the post, each thread reply and each image with alt text. `null` for a post that is not on X and for a post that can no longer go out (published, or failed for anything but the balance or the daily posting limit)."
           },
           "platform": {
             "allOf": [

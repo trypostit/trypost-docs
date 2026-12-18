@@ -156,7 +156,7 @@ The full table (18 rows, including analytics, retention, Google Business review 
 - Horizon (queues), Reverb (WebSockets) and the scheduler running continuously
 - Imagick with HEIC for iPhone photo conversion (in the Docker image)
 - Upload limits: `upload_max_filesize=1G`, `post_max_size=1G` (matches the Docker image)
-- Bluesky and Mastodon work without API credentials; every other network needs developer app credentials (Google Business Profile has its own Google client, separate from YouTube)
+- Bluesky and Mastodon work without API credentials; every other network needs developer app credentials (Google Business has its own Google client, separate from YouTube)
 - The docs describe the current `main` only (owner decision October 2026): no upgrade path from 1.x, no `release:trypost-2`, no "before/since 2.0" history. An upgrade is the routine in `self-hosting/upgrading.mdx` plus the GitHub release notes
 
 ## Supported Languages
