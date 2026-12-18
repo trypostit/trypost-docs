@@ -17,70 +17,92 @@ Every connected channel has a daily posting limit: the most posts TryPost sends 
   <thead>
     <tr className="border-b border-gray-200 dark:border-white/10">
       <th className="py-2 pr-4 text-left border-r border-gray-200 dark:border-white/10">Network</th>
-      <th className="py-2 pl-4 text-left">Posts per channel in 24 hours</th>
+      <th className="py-2 px-4 text-left border-r border-gray-200 dark:border-white/10">Applies to</th>
+      <th className="py-2 pl-4 text-right whitespace-nowrap">Posts in 24 hours</th>
     </tr>
   </thead>
   <tbody>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="linkedin" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">LinkedIn (profile)</span></td>
-      <td className="py-2 pl-4"><strong>50</strong></td>
+      <td rowSpan={2} className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="linkedin" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">LinkedIn</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">Profile</td>
+      <td className="py-2 pl-4 text-right"><strong>50</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="linkedin" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">LinkedIn Page</span></td>
-      <td className="py-2 pl-4"><strong>50</strong></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">Page</td>
+      <td className="py-2 pl-4 text-right"><strong>50</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="x-twitter" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">X</span></td>
-      <td className="py-2 pl-4"><strong>50</strong>, or 100 for an account with a verification badge (blue, business or government)</td>
+      <td rowSpan={2} className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="x-twitter" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">X</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">Account without a verification badge</td>
+      <td className="py-2 pl-4 text-right"><strong>50</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="tiktok" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">TikTok</span></td>
-      <td className="py-2 pl-4"><strong>15</strong></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">Account with a verification badge (blue, business or government)</td>
+      <td className="py-2 pl-4 text-right"><strong>100</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="youtube" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">YouTube</span></td>
-      <td className="py-2 pl-4"><strong>15</strong></td>
+      <td rowSpan={2} className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="facebook" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Facebook</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts on a Page, Reels included</td>
+      <td className="py-2 pl-4 text-right"><strong>35</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="facebook" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Facebook Page</span></td>
-      <td className="py-2 pl-4"><strong>35</strong>, of which at most 30 can be Reels</td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">Reels on a Page</td>
+      <td className="py-2 pl-4 text-right"><strong>30</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="instagram" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Instagram (both connection methods)</span></td>
-      <td className="py-2 pl-4"><strong>50</strong></td>
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="instagram" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Instagram</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>50</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="threads" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Threads</span></td>
-      <td className="py-2 pl-4"><strong>250</strong></td>
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="tiktok" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">TikTok</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>15</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="pinterest" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Pinterest</span></td>
-      <td className="py-2 pl-4"><strong>25</strong></td>
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="youtube" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">YouTube</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>15</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="bluesky" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Bluesky</span></td>
-      <td className="py-2 pl-4"><strong>100</strong></td>
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="threads" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Threads</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>250</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="mastodon" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Mastodon</span></td>
-      <td className="py-2 pl-4"><strong>100</strong></td>
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="pinterest" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Pinterest</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>25</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="telegram" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Telegram</span></td>
-      <td className="py-2 pl-4"><strong>100</strong></td>
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="bluesky" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Bluesky</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>100</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="discord" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Discord</span></td>
-      <td className="py-2 pl-4"><strong>100</strong></td>
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="mastodon" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Mastodon</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>100</strong></td>
     </tr>
     <tr className="border-b border-gray-200 dark:border-white/10">
-      <td className="py-2 pr-4 whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="google" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Google Business</span></td>
-      <td className="py-2 pl-4"><strong>50</strong></td>
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="telegram" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Telegram</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>100</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="discord" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Discord</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>100</strong></td>
+    </tr>
+    <tr className="border-b border-gray-200 dark:border-white/10">
+      <td className="py-2 pr-4 align-top whitespace-nowrap border-r border-gray-200 dark:border-white/10"><Icon icon="google" iconType="brands" size={16} color="#71717a" /> <span className="ml-2">Google Business</span></td>
+      <td className="py-2 px-4 border-r border-gray-200 dark:border-white/10">All posts</td>
+      <td className="py-2 pl-4 text-right"><strong>50</strong></td>
     </tr>
   </tbody>
 </table>
 
-TryPost reads an X account's badge when you connect it and checks it again once a day.
+A Facebook Reel counts toward both Facebook limits: a Page that sent 30 Reels can still send 5 other posts in those 24 hours. TryPost reads an X account's badge when you connect it and checks it again once a day.
 
 <Note>
   Self-hosting TryPost? Every limit is a setting — see [Daily posting limits](/self-hosting/configuration#daily-posting-limits).
@@ -91,7 +113,6 @@ TryPost reads an X account's badge when you connect it and checks it again once 
 - A post counts once, whatever it carries: a carousel, a document or a video is one post.
 - On **X**, **Bluesky** and **Mastodon**, each post of a [thread](/knowledge-base/publish/composer) counts: a thread of 4 posts uses 4. A thread longer than the limit can never go out on that channel.
 - A LinkedIn comment and an Instagram first comment don't count separately: the post and its comment are one post.
-- A Facebook Reel counts toward the Page's limit and toward its Reels limit.
 - A post that went out still counts after the network deletes it.
 - A post that failed before it reached the network doesn't count. A thread that stopped halfway counts the posts that went out.
 
