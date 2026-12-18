@@ -116,11 +116,11 @@ TryPost reads an X account's badge when you connect it and checks it again once 
 - On **X**, **Bluesky** and **Mastodon**, each post of a [thread](/knowledge-base/publish/composer) counts: a thread of 4 posts uses 4. A thread longer than the limit can never go out on that channel.
 - A LinkedIn comment and an Instagram first comment don't count separately: the post and its comment are one post.
 - A post that went out still counts after the network deletes it.
-- A post that failed before it reached the network doesn't count. A thread that stopped halfway counts the posts that went out.
+- A post that failed before it reached the network doesn't count, and neither does a post TikTok refused for its own cap. A thread that stopped halfway counts the posts that went out.
 
 ## When a channel reaches its limit
 
-A post that comes due after its channel already sent its limit fails. Nothing is sent to the network, so an X post costs nothing from your [balance](/knowledge-base/settings/balance). The post shows **Failed**, and **Why it failed** reads "This channel reached its daily posting limit, so TryPost didn't send the post." with one of these messages:
+A post that comes due after its channel already sent its limit fails. Nothing is sent to the network, so an X post costs nothing from your [balance](/knowledge-base/settings/balance). The exception is TikTok's own cap: TikTok receives the post and refuses it. The post shows **Failed**, and **Why it failed** reads "This channel reached its daily posting limit, so TryPost didn't send the post." with one of these messages:
 
 | Message | When |
 | --- | --- |
@@ -132,10 +132,10 @@ As for any failed post, TryPost sends the **Post failed** [email](/knowledge-bas
 
 ### Network quotas
 
-Instagram, Threads and TikTok also keep their own daily quota for each account. Posts made outside TryPost count there, so a post can fail for the network's quota even when the channel is under TryPost's limit.
+Instagram, Threads and TikTok also keep their own quota for each account, over a rolling 24 hours. Posts other apps publish to the account through the network's API count there too, so a post can fail for the network's quota even when the channel is under TryPost's limit.
 
 - **Instagram and Threads:** before a post goes out, TryPost asks the network how much of the quota is left. If the network doesn't answer, the post goes out as usual.
-- **TikTok:** when TikTok answers that the account has posted too much today, the post fails at once. TikTok sets this cap per creator account, shared by every app; it is usually around 15 posts a day and varies by account.
+- **TikTok:** when TikTok answers that the account reached its cap for the last 24 hours, the post fails at once. TikTok sets this cap per creator account, shared by every app. It is usually around 15 posts a day and varies by account.
 
 ## Stay under the limit
 
@@ -145,7 +145,7 @@ Instagram, Threads and TikTok also keep their own daily quota for each account. 
 
 ## Send the post again
 
-A post that failed for the daily limit stays editable, unlike other failed posts. Because the count covers the last 24 hours, the channel has room again 24 hours after the oldest post in that count went out. Wait until then, or move the post to a later time:
+A post that failed for the daily limit stays editable, unlike other failed posts. Because the count covers the last 24 hours, the channel has room again 24 hours after the oldest post in that count went out. For a network's own quota, TryPost can't see when room frees up, so try again later. You can:
 
 - **Publish Now** sends it right away. If the channel is still at its limit, it fails again and you can try once more later.
 - **Edit** opens it in the composer, where you can change it and schedule it, add it to the queue or save it as a draft.
