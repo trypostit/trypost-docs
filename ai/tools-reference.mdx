@@ -20,7 +20,7 @@ Tool names are exactly what your assistant sees (kebab-case with a `-tool` suffi
 2. **`list-social-accounts-tool`**: pick the channel. Note its `max_content_length`, `timezone` and `has_posting_schedule`.
 3. **Settle the time zone.** Times you say in conversation ("tomorrow at 9am") are local, but every tool takes UTC and no tool returns your own time zone. Tell the assistant your time zone, or let it use the channel's `timezone` from the previous step. It must send `scheduled_at` with an offset or in UTC.
 4. **`list-content-types-tool`**: pick a `content_type` and read its media rules, hashtag limit and `required_meta`.
-5. Resolve required settings: **`get-tiktok-creator-info-tool`** (TikTok `privacy_level`), **`list-pinterest-boards-tool`** or **`create-pinterest-board-tool`** (Pinterest `board_id`), **`list-discord-channels-tool`** (Discord `channel_id`).
+5. Resolve required settings: **`get-tiktok-creator-info-tool`** (TikTok `privacy_level`), **`list-pinterest-boards-tool`** or **`create-pinterest-board-tool`** (Pinterest `board_id`), **`list-discord-channels-tool`** (Discord `channel_id`). Mastodon `visibility` needs no tool: ask who should see the post (`public`, `unlisted` or `private`).
 6. Get media in: a public URL goes straight into `media[]`. For a local file, call **`request-media-upload-tool`**, upload the file with `curl -F media=@file "<upload_url>"` within 15 minutes (a CLI agent can run it; in a web or mobile chat you run it yourself), then pass the `upload_token`. Chat apps that run in the cloud can only use files at a public URL or the `id` of media already in TryPost.
 7. **`create-post-tool`** (one channel) or **`create-posts-tool`** (several channels, one post each). Send `status: draft` to review first, or `scheduled` / `publishing` to go straight out.
 8. **`preview-post-tool`**: see the exact text each network gets and, for an X post, its cost (`x_cost`). Admins can compare it with **`get-balance-tool`**.
@@ -89,12 +89,13 @@ Drafts may be incomplete. Scheduling, queueing or publishing needs:
 - Text or media.
 - TikTok `meta.privacy_level`, one of the `privacy_level_options` from `get-tiktok-creator-info-tool`.
 - Pinterest `meta.board_id` and Discord `meta.channel_id`.
+- Mastodon `meta.visibility`: `public`, `unlisted` or `private`.
 - Google Business: `meta.event` with a title and start/end dates on `EVENT` and `OFFER` (the end may not precede the start). A `call_to_action` needs a `url` unless its `action_type` is `NONE` or `CALL`, and offers take no call to action.
 - Thread replies (X, Bluesky, Mastodon): each reply that is not a poll has text or media, and each reply fits the account limit. On LinkedIn, at most one reply (the comment), with text and no media.
 - YouTube: a title (`meta.title`, or the first line of the text).
 - Poll (`x_poll`, `mastodon_poll`, `threads_poll`, or a reply with `poll` on X or Mastodon): a question, at least 2 `poll.options`, and on X and Mastodon `poll.duration_minutes`.
 
-`list-content-types-tool` lists the unconditional ones (TikTok, Pinterest, Discord) per platform as `required_meta`. Media rules (count, size, duration, aspect ratio, GIF and MOV) are checked at the same moment, never on a draft. The exception is polls: on an `x_poll`, `mastodon_poll` or `threads_poll` post or a reply poll, media, a repeated choice, more than 4 choices, a choice over the network's limit (25 characters on X and Threads, 50 on Mastodon) or a `duration_minutes` outside the network's range (5–10080 on X, 5–43200 on Mastodon) is refused on every save, drafts included.
+`list-content-types-tool` lists the unconditional ones (TikTok, Pinterest, Discord, Mastodon) per platform as `required_meta`. Media rules (count, size, duration, aspect ratio, GIF and MOV) are checked at the same moment, never on a draft. The exception is polls: on an `x_poll`, `mastodon_poll` or `threads_poll` post or a reply poll, media, a repeated choice, more than 4 choices, a choice over the network's limit (25 characters on X and Threads, 50 on Mastodon) or a `duration_minutes` outside the network's range (5–10080 on X, 5–43200 on Mastodon) is refused on every save, drafts included.
 
 ### Media
 
@@ -118,7 +119,7 @@ Accepted files: JPEG, PNG, GIF and WebP images (HEIC and HEIF when the server ca
 |----------|------|---------------------------------|
 | X, Bluesky, Mastodon | `thread_replies`: up to 24 replies published under the post, each `{text, media}` (up to 4 media items per reply) or a plain string. Each reply fits the account's text limit. X also takes `is_ai_generated` | — |
 | X | `poll` on content type `x_poll`: `{options, duration_minutes}`, 2 to 4 different choices of 1–25 characters and 5–10080 minutes. The post text is the question (max 280, even with long posts). A poll takes no media, drafts included, and media tools refuse to attach to one. `poll` is merged key by key on update; `options` replaces the list. A reply in `thread_replies` can be `{text, poll}` under the same rules | `poll.options` (2 or more), `poll.duration_minutes` and a question |
-| Mastodon | `spoiler_text` (content warning, max 500; counts toward the 500 characters and is repeated on every reply) | — |
+| Mastodon | `visibility` (`public` \| `unlisted` \| `private`; `direct` is refused; replies take the same visibility); `spoiler_text` (content warning, max 500; counts toward the 500 characters and is repeated on every reply) | `visibility` |
 | Mastodon | `poll` on content type `mastodon_poll`: `{options, duration_minutes, multiple, hide_totals}`, 2 to 4 different choices of 1–50 characters and 5–43200 minutes; `multiple` lets voters pick several choices and `hide_totals` hides the votes until the end (both default `false`). The post text is the question, within the 500 characters. A poll takes no media, drafts included, and media tools refuse to attach to one. `poll` is merged key by key on update; `options` replaces the list. A reply in `thread_replies` can be `{text, poll}` under the same rules | `poll.options` (2 or more), `poll.duration_minutes` and a question |
 | TikTok | `privacy_level` (`PUBLIC_TO_EVERYONE` \| `MUTUAL_FOLLOW_FRIENDS` \| `FOLLOWER_OF_CREATOR` \| `SELF_ONLY`); `allow_comments`, `disclose`, `brand_content_toggle`, `brand_organic_toggle`; on `tiktok_video` also `allow_duet`, `allow_stitch`, `is_aigc`; on `tiktok_photo` also `auto_add_music`. `SELF_ONLY` cannot be combined with `brand_content_toggle` | `privacy_level` |
 | Pinterest | `board_id`, `title` (max 100), `link` | `board_id` |

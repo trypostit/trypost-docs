@@ -480,6 +480,7 @@
                     "social_account_id": "5f4e3d2c-1b0a-4f9e-8d7c-6b5a4f3e2d1c",
                     "content_type": "mastodon_poll",
                     "meta": {
+                      "visibility": "public",
                       "poll": {
                         "options": [
                           "Monday",
@@ -10978,8 +10979,21 @@
       "PlatformMetaMastodon": {
         "type": "object",
         "title": "Mastodon",
-        "description": "Settings for `mastodon_post` and `mastodon_poll`.",
+        "description": "Settings for `mastodon_post` and `mastodon_poll`. `visibility` is required to schedule or publish.",
         "properties": {
+          "visibility": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "public",
+              "unlisted",
+              "private",
+              null
+            ],
+            "description": "Who sees the post on Mastodon: `public`, `unlisted` (quiet public: anyone can see it, but it isn't shown in public timelines) or `private` (followers only, plus the accounts mentioned). `direct` is refused. Required to schedule or publish; a draft may omit it. Scheduling or publishing without it returns `422` on `meta.visibility` with `Choose who can see this post on Mastodon.` Replies in `thread_replies` are published with the same visibility."
+          },
           "thread_replies": {
             "type": [
               "array",
@@ -14856,7 +14870,7 @@
             "items": {
               "type": "string"
             },
-            "description": "`meta` keys needed to schedule or publish (TikTok `privacy_level`, Pinterest `board_id`, Discord `channel_id`). Settings that depend on the content type (a Google Business event, the `poll` of a poll) or that the text can stand in for (a YouTube title) are not listed."
+            "description": "`meta` keys needed to schedule or publish (TikTok `privacy_level`, Mastodon `visibility`, Pinterest `board_id`, Discord `channel_id`). Settings that depend on the content type (a Google Business event, the `poll` of a poll) or that the text can stand in for (a YouTube title) are not listed."
           },
           "recommended_content_length": {
             "type": [
