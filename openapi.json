@@ -10978,8 +10978,21 @@
       "PlatformMetaMastodon": {
         "type": "object",
         "title": "Mastodon",
-        "description": "Settings for `mastodon_post` and `mastodon_poll`.",
+        "description": "Settings for `mastodon_post` and `mastodon_poll`. `visibility` is required to schedule or publish.",
         "properties": {
+          "visibility": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "public",
+              "unlisted",
+              "private",
+              null
+            ],
+            "description": "Who sees the post on Mastodon: `public`, `unlisted` (quiet public: kept out of public timelines and trends) or `private` (followers only). `direct` is not accepted. Required to schedule or publish; a draft may omit it. Replies in `thread_replies` are published with the same visibility."
+          },
           "thread_replies": {
             "type": [
               "array",
@@ -14856,7 +14869,7 @@
             "items": {
               "type": "string"
             },
-            "description": "`meta` keys needed to schedule or publish (TikTok `privacy_level`, Pinterest `board_id`, Discord `channel_id`). Settings that depend on the content type (a Google Business event, the `poll` of a poll) or that the text can stand in for (a YouTube title) are not listed."
+            "description": "`meta` keys needed to schedule or publish (TikTok `privacy_level`, Mastodon `visibility`, Pinterest `board_id`, Discord `channel_id`). Settings that depend on the content type (a Google Business event, the `poll` of a poll) or that the text can stand in for (a YouTube title) are not listed."
           },
           "recommended_content_length": {
             "type": [
