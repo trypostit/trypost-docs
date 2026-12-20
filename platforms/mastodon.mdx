@@ -38,7 +38,7 @@ Official specs: [Attachments](https://docs.joinmastodon.org/user/posting/#attach
 
 - **500 characters** per post, **including the content warning**. TryPost uses the default Mastodon limit even if your instance allows more.
 - The text goes to Mastodon as plain text. Mastodon links hashtags, mentions and URLs itself.
-- **Visibility** — who sees the post on Mastodon (`meta.visibility`): **Public** (`public`), **Quiet public** (`unlisted`: kept out of public timelines and trends) or **Followers only** (`private`). A new post starts on **Public**. Required to schedule or publish; a draft can be saved without it. In a thread, every reply takes the post's visibility. A post you publish on Mastodon and TryPost imports keeps its visibility; a direct message is imported without one.
+- **Visibility** — who sees the post on Mastodon (`meta.visibility`): **Public** (`public`), **Quiet public** (`unlisted`: anyone can see it, but it isn't shown in public timelines) or **Followers only** (`private`: your followers and the accounts you mention). A new post starts on **Public**. Required to schedule or publish; a draft can be saved without it. In a thread, every reply takes the post's visibility. A post you publish on Mastodon that TryPost imports keeps its visibility. Direct messages (`direct`) aren't offered.
 - **Content warning** — hide the post behind a warning (`meta.spoiler_text`, up to 500 characters). In a thread, the warning is repeated on every reply.
 - **Threads** — click **Start thread** to add replies under the post, up to **24**. Each reply has its own text and up to 4 media items. Any reply can also be a [poll](#polls).
 - **Alt text** — up to 1,500 characters per image or video.

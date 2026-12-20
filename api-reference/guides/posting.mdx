@@ -98,7 +98,7 @@ A post carries its network's settings in `meta`. A draft can be saved without th
 | TikTok | `privacy_level`: `PUBLIC_TO_EVERYONE`, `MUTUAL_FOLLOW_FRIENDS`, `FOLLOWER_OF_CREATOR` or `SELF_ONLY` | [Get TikTok creator info](/api-reference/social-accounts/get-tiktok-creator-info) lists the levels the account allows |
 | Pinterest | `board_id` | [List Pinterest boards](/api-reference/social-accounts/list-pinterest-boards) or [Create Pinterest board](/api-reference/social-accounts/create-pinterest-board) |
 | Discord | `channel_id` | [List Discord channels](/api-reference/social-accounts/list-discord-channels) |
-| Mastodon | `visibility`: `public`, `unlisted` or `private` | — (`direct` is not accepted). Replies in `thread_replies` take the same visibility |
+| Mastodon | `visibility`: `public`, `unlisted` or `private` | Pick one; `direct` is refused. Replies in `thread_replies` are published with the same visibility |
 | YouTube | A title: `title`, or the first line of the text | Up to 100 characters, without `<` or `>` |
 | Instagram (`instagram_reel`) | With music, `audio.id` and an `instagram-facebook` account. A trial reel (`trial_graduation`) cannot have `collaborators` | [Search Instagram audio](/api-reference/social-accounts/search-instagram-audio) |
 | Google Business | `event` with `title`, `start_date` and `end_date` when `topic_type` is `EVENT` or `OFFER`; a `call_to_action` needs a `url` unless its `action_type` is `NONE` or `CALL` | — |
@@ -318,6 +318,7 @@ A Mastodon poll with several answers and hidden totals:
   "social_account_id": "5f4e3d2c-1b0a-4f9e-8d7c-6b5a4f3e2d1c",
   "content_type": "mastodon_poll",
   "meta": {
+    "visibility": "public",
     "poll": {
       "options": ["Monday", "Wednesday", "Friday"],
       "duration_minutes": 4320,

@@ -480,6 +480,7 @@
                     "social_account_id": "5f4e3d2c-1b0a-4f9e-8d7c-6b5a4f3e2d1c",
                     "content_type": "mastodon_poll",
                     "meta": {
+                      "visibility": "public",
                       "poll": {
                         "options": [
                           "Monday",
@@ -10991,7 +10992,7 @@
               "private",
               null
             ],
-            "description": "Who sees the post on Mastodon: `public`, `unlisted` (quiet public: kept out of public timelines and trends) or `private` (followers only). `direct` is not accepted. Required to schedule or publish; a draft may omit it. Replies in `thread_replies` are published with the same visibility."
+            "description": "Who sees the post on Mastodon: `public`, `unlisted` (quiet public: anyone can see it, but it isn't shown in public timelines) or `private` (followers only, plus the accounts mentioned). `direct` is refused. Required to schedule or publish; a draft may omit it. Scheduling or publishing without it returns `422` on `meta.visibility` with `Choose who can see this post on Mastodon.` Replies in `thread_replies` are published with the same visibility."
           },
           "thread_replies": {
             "type": [
