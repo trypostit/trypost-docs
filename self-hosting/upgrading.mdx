@@ -18,6 +18,48 @@ On Docker, back the database up, then `docker compose -f compose.prod.yaml pull 
   **Back the database up before `migrate --force`.** Migrations run unattended and some of them rewrite data, not just schema. A dump you can restore is the only reliable way back.
 </Warning>
 
+## From 1.x to 2.x
+
+TryPost 2.0 gives every network its own post: a post you scheduled to LinkedIn and X becomes two posts, one per channel. The 2.x migrations only merge posts that already have one channel, so an instance with posts sent to several networks stops at `2026_10_08_222940_prepare_post_platforms_for_merge_into_posts` with `Posts cannot be merged with their destinations yet`.
+
+Version **1.2.0** is the bridge. It runs the data steps that split those posts, and you move on to 2.x right after it. It is for upgrading only: never install it fresh and never stay on it.
+
+<Warning>
+  **Back the database up first.** These steps rewrite posts and media. If you rehearse on a copy of the database, give the copy its own storage bucket (or only use `--dry-run`): the media step deletes files that no row of the copy points at, and your production posts still use them.
+</Warning>
+
+<Steps>
+  <Step title="Back up">
+    Dump the database (see [Update to a new version](/self-hosting/docker#update-to-a-new-version)) and keep the dump until 2.x runs.
+  </Step>
+  <Step title="Move to 1.2.0">
+    Set the image in `compose.prod.yaml` to `ghcr.io/trypostit/trypost:1.2.0`, then `pull` and `up -d`. The container runs `migrate --force` on boot. Without Docker, `git checkout v1.2.0`, run your usual deploy steps and `php artisan migrate --force`.
+
+    If you already tried a 2.x version and its migrations stopped at the error above, this is still the next step: 1.2.0 finds nothing left to migrate and goes straight to the next one.
+  </Step>
+  <Step title="Preview the data steps">
+    ```bash
+    docker compose -f compose.prod.yaml exec app php artisan release:trypost-2 --dry-run
+    ```
+
+    It lists the posts it would split and changes nothing.
+  </Step>
+  <Step title="Run them">
+    ```bash
+    docker compose -f compose.prod.yaml exec app php artisan release:trypost-2 --force --include-unsubscribed
+    ```
+
+    `--include-unsubscribed` lets the analytics import cover every workspace of a self-hosted instance. Running the command again is safe: a second run finds nothing to change. Leave Horizon running until its queues are empty (`php artisan horizon:status`, or the Horizon dashboard), so no job queued by 1.2.0 is left for 2.x.
+  </Step>
+  <Step title="Move to 2.x">
+    Set the image to `ghcr.io/trypostit/trypost:2`, then `pull` and `up -d` (without Docker, check out the latest 2.x tag and deploy). The migrations now merge each post with its channel.
+  </Step>
+</Steps>
+
+<Note>
+  The migration error still says to upgrade to v2.0.0 first. Follow the steps above instead: 2.0.0 does not ship `release:trypost-2`; 1.2.0 does.
+</Note>
+
 ## Release notes
 
 Each version's changes are listed on [GitHub Releases](https://github.com/trypostit/trypost/releases). Read the notes of every version you skip before you migrate.
