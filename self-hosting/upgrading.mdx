@@ -35,24 +35,36 @@ Version **1.2.0** is the bridge. It runs the data steps that split those posts, 
   <Step title="Move to 1.2.0">
     Set the image in `compose.prod.yaml` to `ghcr.io/trypostit/trypost:1.2.0`, then `pull` and `up -d`. The container runs `migrate --force` on boot. Without Docker, `git checkout v1.2.0`, run your usual deploy steps and `php artisan migrate --force`.
 
-    If you already tried a 2.x version and its migrations stopped at the error above, this is still the next step: 1.2.0 finds nothing left to migrate and goes straight to the next one.
+    If you already tried a 2.x version and its migrations stopped at the error above, this is still the next step: those migrations are the ones 1.2.0 has, so it reports `Nothing to migrate`.
+
+    The commands below run inside the container. Without Docker, run `php artisan …` from the app folder instead.
   </Step>
   <Step title="Preview the data steps">
     ```bash
     docker compose -f compose.prod.yaml exec app php artisan release:trypost-2 --dry-run
     ```
 
-    It lists the posts it would split and changes nothing.
+    It lists the posts it would split and changes nothing. Posts publishing at that moment show as **In-flight aggregate (left running, not split)**: let them finish before the next step.
   </Step>
   <Step title="Run them">
     ```bash
     docker compose -f compose.prod.yaml exec app php artisan release:trypost-2 --force --include-unsubscribed
     ```
 
-    `--include-unsubscribed` lets the analytics import cover every workspace of a self-hosted instance. Running the command again is safe: a second run finds nothing to change. Leave Horizon running until its queues are empty (`php artisan horizon:status`, or the Horizon dashboard), so no job queued by 1.2.0 is left for 2.x.
+    `--include-unsubscribed` lets the analytics import cover every workspace of a self-hosted instance. Run it from a session that stays open (`tmux` or `screen` on the server): it waits for the media library adoption to finish, which can take a while on a large library.
+
+    It ends with a summary table. If it says `Release finished with problems`, or a post was left in flight, fix what it names (or wait for the post to finish) and run the same command again: steps that already finished change nothing.
+
+    Then wait until the queues it filled are empty, so no job queued by 1.2.0 is left for 2.x:
+
+    ```bash
+    docker compose -f compose.prod.yaml exec app php artisan queue:monitor redis:media-adoption,redis:analytics,redis:media-imports
+    ```
+
+    Each queue should show `[0]`.
   </Step>
   <Step title="Move to 2.x">
-    Set the image to `ghcr.io/trypostit/trypost:2`, then `pull` and `up -d` (without Docker, check out the latest 2.x tag and deploy). The migrations now merge each post with its channel.
+    Set the image to `ghcr.io/trypostit/trypost:2`, then `pull` and `up -d` (without Docker, check out the latest 2.x tag and deploy). The migrations now merge each post with its channel. If they still stop at `Posts cannot be merged with their destinations yet`, go back to 1.2.0 and run the command again: the error counts what is left.
   </Step>
 </Steps>
 
