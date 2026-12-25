@@ -39,6 +39,27 @@ Official specs: [`videos.insert`](https://developers.google.com/youtube/v3/docs/
 
 The post text (your description when **Description** is empty) is capped at **5,000 characters**.
 
+**Tags.** Enter one keyword or phrase per line. Your tags go to the video's **Tags** field in YouTube Studio. They stay separate from hashtags in your description and labels in TryPost.
+
+You have 500 characters in total. Each separator counts as one character. YouTube counts two extra characters for each tag that contains spaces. For example, `AI agents` and `MCP` use 15 characters.
+
+[YouTube silently drops some tags](https://developers.google.com/youtube/v3/docs/videos). TryPost asks you to correct them before you save or publish. Remove duplicates, even if the case differs. Keep each tag to 100 characters or fewer. A single ASCII or Latin-1 character such as `A` or `é` needs a longer tag.
+
+**Language.** Choose the language of your title and description. This leaves the audio language unchanged. Choose **Not set** to clear it.
+
+With the API or MCP, you can send either or both settings in the YouTube destination's `meta` object.
+
+```json
+{
+  "meta": {
+    "tags": ["AI agents", "MCP"],
+    "default_language": "en"
+  }
+}
+```
+
+Omit either key on update to keep its value. Send `"tags": []` to clear the keywords or `"default_language": null` to clear the language.
+
 | Setting | `meta` key | Values |
 |---------|-----------|--------|
 | **Category** | `category_id` | `1` Film & Animation, `2` Autos & Vehicles, `10` Music, `15` Pets & Animals, `17` Sports, `19` Travel & Events, `20` Gaming, `22` People & Blogs (default), `23` Comedy, `24` Entertainment, `25` News & Politics, `26` Howto & Style, `27` Education, `28` Science & Technology, `29` Nonprofits & Activism |
