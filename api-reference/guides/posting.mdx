@@ -103,7 +103,7 @@ A post carries its network's settings in `meta`. A draft can be saved without th
 | Instagram (`instagram_reel`) | With music, `audio.id` and an `instagram-facebook` account. A trial reel (`trial_graduation`) cannot have `collaborators` | [Search Instagram audio](/api-reference/social-accounts/search-instagram-audio) |
 | Google Business | `event` with `title`, `start_date` and `end_date` when `topic_type` is `EVENT` or `OFFER`; a `call_to_action` needs a `url` unless its `action_type` is `NONE` or `CALL` | — |
 
-Every other setting is optional: link previews, AI labels, Instagram collaborators and trial reels, YouTube privacy and category, Mastodon content warnings, Threads topics, and more. The full list per network is under `meta` on [Create post](/api-reference/posts/create-post). Keys TryPost does not know are dropped; settings of another network are accepted but not used.
+Every other setting is optional: link previews, AI labels, Instagram collaborators and trial reels, [YouTube tags, language, privacy and category](/platforms/youtube#title-description-and-settings), Mastodon content warnings, Threads topics, and more. The full list per network is under `meta` on [Create post](/api-reference/posts/create-post). Keys TryPost does not know are dropped; settings of another network are accepted but not used.
 
 ## 3. Create the post
 
@@ -376,7 +376,7 @@ Network limits are checked when a post is scheduled or published; drafts can go 
 
 ## Editing, deleting and errors
 
-- [Update post](/api-reference/posts/update-post) changes only the fields you send. The channel is fixed; to post elsewhere, create a new post. Send the settings as top-level `content_type` and `meta` (`platforms` is refused). `meta` is merged with the stored settings; send `null` for a key to clear it. Boolean settings cannot be cleared: send `true` or `false`.
+- [Update post](/api-reference/posts/update-post) changes only the fields you send. The channel is fixed; to post elsewhere, create a new post. Send the settings as top-level `content_type` and `meta` (`platforms` is refused). TryPost merges `meta` with the stored settings. Send `null` to clear a nullable key such as `default_language`. For YouTube tags, send `"tags": []` to clear the list. Send `true` or `false` for boolean settings.
 - Posts that are `publishing`, `published` or `failed` cannot be edited or deleted: the API answers `422`. The exception is a post that failed because its channel reached its [daily posting limit](/knowledge-base/publish/daily-posting-limits): its `error_message` names the limit, or the network whose own quota was reached, and you can send it again with [Update post](/api-reference/posts/update-post) and a `status` (`publishing`, `scheduled` or `draft`), move it to a free slot with [Move post to queue slot](/api-reference/channels/move-post-to-queue-slot), or delete it. An update that sends no `status` answers `422`.
 - [Delete post](/api-reference/posts/delete-post) removes the post from TryPost only. It never deletes anything already published on a network.
 - Validation errors are keyed by field: `meta.board_id`, `content_type`, `content`, `media` on [Create post](/api-reference/posts/create-post) and [Update post](/api-reference/posts/update-post); `destinations.N.…` on [Create posts in batch](/api-reference/posts/create-posts-in-batch).

@@ -1105,7 +1105,7 @@
         ],
         "summary": "Update post",
         "operationId": "updatePost",
-        "description": "Updates a post. Only the fields you send change. The social account is fixed (`social_account_id` is refused), and so is `platforms`.\n\n`content_type` and `meta` are top-level fields. `meta` is merged with the stored settings: send `null` for a key to clear it (string, list and object settings; boolean settings cannot be cleared, so send `true` or `false`); `thread_replies` replaces the whole list; `poll` is merged key by key, its `options` replaced as a list. Validation errors name the field directly (`meta.privacy_level`, `content_type`). `media` replaces the post's media; `label_ids` replaces its labels.\n\n`status: publishing` publishes the post now; `scheduled` schedules it at `scheduled_at`, in the queue (`queue`), or keeps its future `scheduled_at`; `draft` unschedules it (it is no longer published; the last `scheduled_at` stays on the draft). When scheduling or publishing, the content type must fit the media and the required settings must be present.\n\nPosts that are publishing, published or failed cannot be edited: the request returns `422` with `This post has already been processed and cannot be re-published. Duplicate it to try again.` The exception is a post that failed because its channel reached its daily posting limit (its `error_message` names the limit): it never reached the network, so it can be sent again with a `status` (`publishing`, `scheduled` or `draft`). An update of it without `status` returns `422` and the post stays failed.\n\nOn this endpoint an invalid body may answer `422` before the `404` check of a post of another workspace.",
+        "description": "Updates a post. Only the fields you send change. The social account is fixed (`social_account_id` is refused), and so is `platforms`.\n\n`content_type` and `meta` are top-level fields. `meta` is merged with the stored settings: send `null` to clear a nullable key. For YouTube, send `tags: []` to clear the keywords and `default_language: null` to clear the language. Send `true` or `false` for boolean settings. `thread_replies` replaces the whole list. `poll` is merged key by key, its `options` replaced as a list. Validation errors name the field directly (`meta.privacy_level`, `content_type`). `media` replaces the post's media; `label_ids` replaces its labels.\n\n`status: publishing` publishes the post now; `scheduled` schedules it at `scheduled_at`, in the queue (`queue`), or keeps its future `scheduled_at`; `draft` unschedules it (it is no longer published; the last `scheduled_at` stays on the draft). When scheduling or publishing, the content type must fit the media and the required settings must be present.\n\nPosts that are publishing, published or failed cannot be edited: the request returns `422` with `This post has already been processed and cannot be re-published. Duplicate it to try again.` The exception is a post that failed because its channel reached its daily posting limit (its `error_message` names the limit): it never reached the network, so it can be sent again with a `status` (`publishing`, `scheduled` or `draft`). An update of it without `status` returns `422` and the post stays failed.\n\nOn this endpoint an invalid body may answer `422` before the `404` check of a post of another workspace.",
         "requestBody": {
           "required": true,
           "content": {
@@ -11232,6 +11232,53 @@
             ],
             "description": "Plain text, at most 5000 bytes. Omit or send `null` to use the post content."
           },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "uniqueItems": true,
+            "description": "YouTube keywords in the order you want them. Use one nonempty line of text per tag. TryPost trims each tag and rejects duplicates regardless of case, tags over 100 characters and single ASCII or Latin-1 characters such as A or é. The 500-character total includes one separator between tags and two extra characters for each tag containing spaces. Send [] to clear the list.",
+            "examples": [
+              [
+                "AI agents",
+                "MCP"
+              ]
+            ]
+          },
+          "default_language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "en",
+              "uk",
+              "pt-BR",
+              "es",
+              "fr",
+              "de",
+              "it",
+              "nl",
+              "pl",
+              "el",
+              "ja",
+              "ko",
+              "zh-CN",
+              "ru",
+              "tr",
+              "ar",
+              "id",
+              "sv",
+              null
+            ],
+            "description": "BCP 47 language of the video title and description. The audio language stays unchanged. Send null to clear the selection.",
+            "examples": [
+              "pt-BR"
+            ]
+          },
           "category_id": {
             "type": [
               "string",
@@ -11643,7 +11690,7 @@
         "properties": {}
       },
       "PlatformMeta": {
-        "description": "Per-network settings of one destination. Pick the shape of the destination's network. Keys without a rule are dropped. Every known key is validated whatever the network, but only the keys of the destination's network are used when publishing. On update, `meta` is merged with the stored settings: send `null` for a key to clear it (string, list and object settings; boolean settings cannot be cleared, so send `true` or `false`); `thread_replies` replaces the whole list; `poll` is merged key by key, its `options` replaced as a list. Required to schedule or publish: TikTok `privacy_level`, Pinterest `board_id`, Discord `channel_id`, Google Business `event` on `EVENT`/`OFFER`, YouTube a title (`title` or the first line of the text), on a poll (`x_poll`, `mastodon_poll`, `threads_poll`) `poll.options` (2 or more) and a question (the post `content`), plus `poll.duration_minutes` on X and Mastodon. `GET /content-types` lists the unconditional ones (TikTok, Pinterest, Discord) per network as `required_meta`.",
+        "description": "Per-network settings of one destination. Pick the shape of the destination's network. Keys without a rule are dropped. Every known key is validated whatever the network, but only the keys of the destination's network are used when publishing. On update, `meta` is merged with the stored settings: send `null` to clear a nullable key. For YouTube, send `tags: []` to clear the keywords and `default_language: null` to clear the language. Send `true` or `false` for boolean settings. `thread_replies` replaces the whole list. `poll` is merged key by key, its `options` replaced as a list. Required to schedule or publish: TikTok `privacy_level`, Pinterest `board_id`, Discord `channel_id`, Google Business `event` on `EVENT`/`OFFER`, YouTube a title (`title` or the first line of the text), on a poll (`x_poll`, `mastodon_poll`, `threads_poll`) `poll.options` (2 or more) and a question (the post `content`), plus `poll.duration_minutes` on X and Mastodon. `GET /content-types` lists the unconditional ones (TikTok, Pinterest, Discord) per network as `required_meta`.",
         "anyOf": [
           {
             "$ref": "#/components/schemas/PlatformMetaX"
