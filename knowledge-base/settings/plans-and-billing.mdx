@@ -1,52 +1,61 @@
 ---
 title: "Plans and billing"
-description: "TryPost Cloud plans, how your subscription starts, and how to change plan, update your card or cancel."
+description: "TryPost Cloud's per-channel price, how your subscription starts, what happens when you add or remove channels, and how to update your card or cancel."
 icon: "credit-card"
 ---
 
 <Note>
-  This page is about TryPost Cloud. A self-hosted TryPost has no plans or billing: every feature is available and there is no workspace limit.
+  This page is about TryPost Cloud. A self-hosted TryPost has no plans or billing: every feature is available, with no limit on channels or workspaces.
 </Note>
 
-## Plans
+## Price
 
-Both plans have the same features. The difference is how many workspaces you get, and you can switch plans whenever you like.
+TryPost has one plan, billed monthly by the number of channels you connect. A [channel](/knowledge-base/channels/connecting) is one social account: a LinkedIn profile, an Instagram account, a YouTube channel, and so on.
 
-| Plan | Monthly | Yearly | Workspaces |
-|------|---------|--------|------------|
-| **Socials** — best for creators and small brands | $19/month | $190/year | One workspace |
-| **Workspaces** — best for agencies and larger businesses | $99/month | $990/year | Unlimited workspaces |
+| Channels | Price |
+|----------|-------|
+| 1 to 5 | $19/month in total |
+| 6 to 100 | $3/month each |
+| 101 onward | $1/month each |
 
-Yearly billing gives you 2 months free.
+For example, 5 channels cost $19/month, 12 channels cost $19 + 7 × $3 = $40/month, and 120 channels cost $19 + 95 × $3 + 20 × $1 = $324/month.
 
-A [workspace](/knowledge-base/settings/workspaces) is one brand or client, kept separate from the rest: its own social accounts, signatures, labels, analytics, member permissions and MCP connection.
+Channels are counted across the whole account: every channel in every workspace adds up. A subscription billed in Brazilian reais follows the same tiers at R$95, R$15 and R$5.
 
 ### Everything included
 
-On both plans:
-
 - All social networks
-- Unlimited social accounts, even several from the same network
-- Unlimited members
-- Calendar and queue
-- The AI assistant in the composer
-- [MCP](/knowledge-base/settings/mcp): post from Claude, ChatGPT or other assistants
-- [Repurpose](/knowledge-base/repurpose)
+- 5 channels, and as many more as you need at the prices above
+- Unlimited [workspaces](/knowledge-base/settings/workspaces)
+- Unlimited team members
+- Content calendar and queue
+- Content planning with [Ideas](/knowledge-base/create/ideas)
+- The AI writing assistant in the composer
+- [MCP](/knowledge-base/settings/mcp): run TryPost from Claude, ChatGPT or another assistant
+- [Repurpose](/knowledge-base/repurpose): automatic video reposting
 - [Insights](/knowledge-base/insights/overview)
 
-There are no AI credits or usage limits. Each channel has a [daily posting limit](/knowledge-base/publish/daily-posting-limits) that keeps it from being flagged as spam, the same on every plan. Usage that a provider charges per request, such as posts and analytics on X, is paid at the provider's list price from your account's prepaid [balance](/knowledge-base/settings/balance).
+There are no AI credits or usage limits. Each channel has a [daily posting limit](/knowledge-base/publish/daily-posting-limits) that keeps it from being flagged as spam. Usage that a provider charges per request, such as posts and analytics on X, is paid at the provider's list price from your account's prepaid [balance](/knowledge-base/settings/balance).
 
 ## Start your subscription
 
-After you sign up, the welcome steps end with **Plan**: **Activate your account**, on the **Socials** plan at $19/month. Click **Activate my account** to finish at Stripe Checkout, which asks for a card. Checkout has a field for a promotion code.
-
-The welcome step is Socials, monthly only. Once subscribed, you can switch to yearly or to **Workspaces** with **Change plan**.
+After you sign up, the welcome steps end with **Plan**: **Activate your account**, at $19/month, **up to 5 channels**, **+3/month per extra channel**. Click **Activate my account** to finish at Stripe Checkout, which asks for a card. Checkout has a field for a promotion code.
 
 Until the owner finishes checkout, members of the account see **Waiting for the account owner**.
 
 ### Offers
 
-An offer link (an address with `?offer=` from a TryPost campaign) changes the plan step: it shows the offer's price, such as a discount for your first months or **Free** for a free trial, and can change the button too: free-trial offers show **Start free trial**, and a trial that needs no card adds "No credit card required". A trial that needs no card starts right away, without Stripe Checkout; one that needs a card goes through Stripe Checkout like a normal subscription. Each offer works once per account, and only while the account has no active subscription. Offers apply to the Socials monthly price. With an offer, Checkout has a promotion code field only when the offer allows promotion codes and does not already give a discount.
+An offer link (an address with `?offer=` from a TryPost campaign) changes the plan step: it shows the offer's price, such as a discount for your first months or **Free** for a free trial, and can change the button too: free-trial offers show **Start free trial**, and a trial that needs no card adds "No credit card required". A trial that needs no card starts right away, without Stripe Checkout; one that needs a card goes through Stripe Checkout like a normal subscription. Each offer works once per account, and only while the account has no active subscription. With an offer, Checkout has a promotion code field only when the offer allows promotion codes and does not already give a discount.
+
+A free trial without a card covers up to 5 channels: connecting a 6th says **To connect channels, subscribe to a plan first.** To connect more, click **Subscribe now** on the Billing page: it opens Stripe Checkout and charges the monthly price right away.
+
+## Add and remove channels
+
+**Adding a channel** past the 5th is charged right away, without asking: Stripe invoices the new channel for the rest of the current billing period, and your monthly price goes up from the next one. This applies whoever connects the channel, the owner or a workspace admin. If the card is declined, the channel is not connected and TryPost says **Your card was declined, so the channel wasn't connected. Update your card in Billing and try again.** While a payment is past due, a paid channel is refused with **Your last payment failed, so you can't add channels yet. Update your card in Billing and try again.**
+
+**Removing a channel** past the 5th lowers your monthly price. Stripe credits the unused part of the current period on your next invoice. See [Disconnecting a channel](/knowledge-base/channels/disconnecting).
+
+A channel that lost its connection still counts until you disconnect it: reconnecting it keeps its posts and queue.
 
 ## The Billing page
 
@@ -54,20 +63,44 @@ Only the account owner can manage billing. Open it from **Settings → Billing**
 
 **Plan**:
 
-- **Current plan** — your plan and price with its status: **Active**, **Free trial**, **Cancelled** or **Past due**. Below it, **Trial until** *date* during a trial, or **Cancelled, ends on** *date* after you cancel. A discount from an offer or promotion code shows how much it takes off: on your next payment, until a date, or on every payment.
+- **Current plan** — **Monthly subscription** and its status: **Active**, **Free trial**, **Cancelled** or **Past due**. Below it, **Trial until** *date* during a trial, or **Cancelled, ends on** *date* after you cancel. A discount from an offer or promotion code shows how much it takes off: on your next payment, until a date, or on every payment.
+- **How your monthly price adds up** — every price tier, with how many of your channels fall in it and what they cost, and the **Total per month**. The amounts come from Stripe, in your subscription's currency.
 - **Payment methods** — your cards, with **Default** on the one Stripe charges. **Manage on Stripe** opens Stripe to update your card or billing details, or to cancel.
 
-**Payments** lists what you paid, newest first, by **Date**, **Type** (**Subscription** or **Balance top-up**), **Amount** and **Status**. Click **View invoice** to see it on Stripe and download the PDF.
+**Payments** lists what you paid, newest first, by **Description**, **Date**, **Status** and **Amount**. The description is **Subscription started**, **Subscription renewal**, **Plan change** (also used when channels are added in the middle of a period), **Balance top-up** or **Subscription**. A refunded payment shows **Refunded**. Click **View invoice** to see it on Stripe and download the PDF.
 
 **Balance** is your account's prepaid wallet: add funds and set up auto top-up. See [Balance](/knowledge-base/settings/balance).
 
 If a payment fails, the status reads **Past due**. A **Payment past due** notice also appears at the bottom of the sidebar, with **Update payment** to fix your card on Stripe.
 
-## Change plan
+## Earlier plans
 
-Click **Change plan** to upgrade or downgrade, or to switch between monthly and yearly. The change applies to your current subscription right away.
+Subscribers who joined before per-channel pricing keep their plan and its price: **Socials** ($19/month or $190/year), **Workspaces** ($99/month or $990/year) and the older **Workspace** ($12/month per workspace). Each covers up to 30 channels, with unlimited workspaces. **Current plan** shows the plan's name and how many channels you have, out of 30.
 
-To move from Workspaces to Socials you can have only one workspace: with more, TryPost asks you to delete the extras before switching. See [Delete a workspace](/knowledge-base/settings/workspaces#delete-a-workspace).
+### Switch to per-channel pricing
+
+Click **Switch to per-channel pricing** on the Billing page. The **Switch to per-channel pricing** dialog shows:
+
+- **New monthly price** for all the channels you have, and **How the price works** with each tier, marking **You're here**.
+- **Due today**: what Stripe charges now, after crediting the unused part of your current plan.
+
+Tick **I understand I'll pay** *amount* **a month.** and click **Switch plan**. From then on you pay monthly, even if your earlier plan was yearly. If the card is declined, or a payment is past due, your plan does not change. A cancellation you already scheduled stays on its date. The switch is one way: there is no plan to go back to.
+
+### Connecting the 31st channel
+
+At 30 channels, **Connect channel** opens the **Switch to per-channel pricing** dialog for the owner first; once you switch, the network list opens. A workspace admin who is not the owner sees **Your plan has no room for another channel. To connect more,** *owner* **needs to switch it to per-channel pricing.**
+
+### More than 30 channels
+
+An account on an earlier plan with more than 30 channels opens on **Your channels outgrew your plan**, on every page except Billing, until the owner chooses one of:
+
+- **Keep all** *count* **channels** — **See the new price** opens the **Switch to per-channel pricing** dialog above.
+- **Remove channels** — stay on your plan: choose channels until 30 are left and click **Remove selected**. The removed channels are deleted with all their posts, as in [Disconnecting a channel](/knowledge-base/channels/disconnecting).
+- **Cancel your subscription** — it ends today, and you won't be charged again. Stripe opens to confirm.
+
+Members see the same screen with **To keep using TryPost,** *owner* **needs to choose how to keep these channels.**
+
+Until then, posts on the channels past the first 30 (the 30 connected first stay covered) are held back. Each fails with **Your plan covers 30 channels. To publish on this one, switch to per-channel pricing or remove channels, then choose Retry.** Once you switch or remove channels, click **Retry** on the post to send it.
 
 ## Cancel
 
